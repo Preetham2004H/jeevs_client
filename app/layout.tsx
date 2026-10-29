@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './globals.css';
+import { BootstrapClient } from '@/components/ui/bootstrap-client';
 import { AuthProvider } from '@/context/auth-provider';
 import { ClerkProvider } from '@clerk/nextjs';
 import { CartProvider } from '@/context/cart-context';
@@ -59,6 +60,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <head>
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        />
         <style>{`
           :root {
             --bs-link-color: inherit !important;
@@ -76,6 +81,7 @@ export default function RootLayout({
         `}</style>
       </head>
       <body className={inter.className}>
+        <BootstrapClient />
         <ClerkProvider
           appearance={{
             variables: {
