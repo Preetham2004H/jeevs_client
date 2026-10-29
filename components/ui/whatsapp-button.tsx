@@ -13,7 +13,7 @@ export function WhatsAppButton({ phoneNumber = '918310274918' }: { phoneNumber?:
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
-    const text = encodeURIComponent(customMsg || 'Hello STiTCH Concierge, I would like assistance with streetwear drops & orders.');
+    const text = encodeURIComponent(customMsg || 'Hello AVIVEKY Concierge, I would like assistance with streetwear drops & orders.');
     const url = `https://wa.me/${cleanPhone}?text=${text}`;
     window.open(url, '_blank');
     setIsOpen(false);
@@ -21,7 +21,7 @@ export function WhatsAppButton({ phoneNumber = '918310274918' }: { phoneNumber?:
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+    <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end">
       {/* Popover Mini Chat */}
       {isOpen && (
         <div className="mb-3 w-80 bg-white shadow-2xl border border-zinc-200 animate-in slide-in-from-bottom-5 duration-200 overflow-hidden">
@@ -32,7 +32,7 @@ export function WhatsAppButton({ phoneNumber = '918310274918' }: { phoneNumber?:
                 <MessageCircle className="w-4 h-4" />
               </div>
               <div>
-                <p className="font-sans font-bold text-xs uppercase tracking-wider text-white">STiTCH Concierge</p>
+                <p className="font-sans font-bold text-xs uppercase tracking-wider text-white">AVIVEKY Concierge</p>
                 <p className="text-[10px] text-emerald-400 flex items-center gap-1 font-mono">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>{displayPhone}</span>

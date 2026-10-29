@@ -85,7 +85,7 @@ export function SocialProofToast({
   const item = activeItems[currentIdx];
 
   return (
-    <div className="fixed bottom-20 sm:bottom-6 left-4 z-40 max-w-xs sm:max-w-sm animate-in slide-in-from-bottom-4 duration-300">
+    <div className="hidden sm:block fixed bottom-6 left-6 z-40 max-w-xs sm:max-w-sm animate-in slide-in-from-bottom-4 duration-300">
       <div className="bg-white border border-zinc-200 shadow-2xl rounded-xs p-3 flex items-center gap-3 relative">
         <button
           onClick={() => setDismissed(true)}
