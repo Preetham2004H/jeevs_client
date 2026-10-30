@@ -509,6 +509,26 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 })}
               </div>
 
+              {/* Out of Stock Notice Banner */}
+              {isOutOfStock && (
+                <div className="p-3 bg-amber-50/90 border border-amber-300 text-amber-950 text-xs rounded-xs flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1 duration-200">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                    <span className="text-[11px] leading-snug">
+                      Size <strong>{selectedSize}</strong> is currently depleted. Request priority restock with our atelier:
+                    </span>
+                  </div>
+                  <a
+                    href={`https://wa.me/918310274918?text=${encodeURIComponent(`Hello AVIVEKY, I would like to request / pre-order ${product.title} in size ${selectedSize}. Please notify me when available.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 bg-[#0E0E0E] hover:bg-zinc-800 text-white text-[10px] uppercase tracking-wider font-semibold rounded-full shrink-0 shadow-xs"
+                  >
+                    Request
+                  </a>
+                </div>
+              )}
+
               {/* Real-time Battery Percentage Stock Gauge */}
               {(() => {
                 const maxBenchmark = 25;

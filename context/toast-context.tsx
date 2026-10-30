@@ -70,8 +70,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast: showToast, success, error, info }}>
       {children}
-      {/* Toast Notification Container: positioned top-center on mobile, top-right on desktop */}
-      <div className="fixed top-3 inset-x-3 sm:inset-x-auto sm:top-6 sm:right-6 sm:w-96 z-[999] flex flex-col gap-2.5 pointer-events-none pt-[env(safe-area-inset-top,0px)]">
+      {/* Toast Notification Container: positioned cleanly below header */}
+      <div className="fixed top-24 sm:top-28 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-[400px] z-[9999] flex flex-col gap-2.5 pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
