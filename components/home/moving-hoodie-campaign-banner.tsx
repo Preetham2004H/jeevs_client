@@ -71,7 +71,7 @@ export function MovingHoodieCampaignBanner() {
 
   return (
     <section
-      className="relative w-full bg-[#0A0A0C] text-white overflow-hidden py-16 sm:py-24 border-y border-zinc-800"
+      className="relative w-full bg-[#0A0A0C] text-white overflow-hidden py-16 sm:py-24 border-b border-zinc-800"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       aria-label="Exclusive Anime and Heavyweight Hoodies Moving Campaign"
@@ -85,8 +85,8 @@ export function MovingHoodieCampaignBanner() {
           }`}
         >
           <div
-            className={`relative w-full h-full transition-transform duration-[7000ms] ease-out ${
-              idx === currentSlide ? 'scale-105 translate-x-1' : 'scale-100'
+            className={`relative w-full h-full transition-transform duration-[7000ms] ease-out transform-gpu [backface-visibility:hidden] [transform:translateZ(0)] will-change-transform ${
+              idx === currentSlide ? 'scale-105' : 'scale-100'
             }`}
           >
             <Image

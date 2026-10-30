@@ -41,18 +41,24 @@ export async function getAllCouponsAdmin(): Promise<Coupon[]> {
  */
 export async function getCouponByCode(code: string): Promise<Coupon | null> {
   const cleanCode = code.toUpperCase().trim();
+  const searchCodes = [cleanCode];
+  if (cleanCode === 'AV10' || cleanCode === 'AVIVEKY10') searchCodes.push('SHIP10');
+  if (cleanCode === 'SHIP10') searchCodes.push('AV10');
+
   try {
-    const coupon = await db
-      .prepare('SELECT * FROM coupons WHERE UPPER(code) = ?')
-      .bind(cleanCode)
-      .first<Coupon>();
-    if (coupon) return coupon;
+    for (const c of searchCodes) {
+      const coupon = await db
+        .prepare('SELECT * FROM coupons WHERE UPPER(code) = ?')
+        .bind(c)
+        .first<Coupon>();
+      if (coupon) return coupon;
+    }
   } catch (err) {
     console.warn('[D1 getCouponByCode Error]:', err);
   }
 
   // Fallback to seed coupons if remote not yet seeded
-  const fallback = (SEED_COUPONS as unknown as Coupon[]).find((c) => c.code.toUpperCase() === cleanCode);
+  const fallback = (SEED_COUPONS as unknown as Coupon[]).find((c) => searchCodes.includes(c.code.toUpperCase()));
   return fallback || null;
 }
 

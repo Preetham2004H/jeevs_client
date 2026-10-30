@@ -87,6 +87,7 @@ function LoginContent() {
   // UI state
   const [errorMessage, setErrorMessage] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
 
@@ -100,6 +101,7 @@ function LoginContent() {
   const clearMessages = () => {
     setErrorMessage('');
     setInfoMessage('');
+    setFieldErrors({});
   };
 
   // ---------------------------------------------------------------------------
@@ -108,6 +110,16 @@ function LoginContent() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     clearMessages();
+
+    const errors: Record<string, string> = {};
+    if (!email.trim()) errors.email = 'Patron email is required';
+    if (!password) errors.password = 'Password is required';
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setErrorMessage('Please fill in both email and password.');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -136,7 +148,7 @@ function LoginContent() {
       }
 
       if (clerkSuccess) {
-        success('Welcome Back', 'Signed into your Shipfold patron account.');
+        success('Welcome Back', 'Signed into your AVIVEKY patron account.');
         fetch('/api/auth/sync', { method: 'POST' }).catch(() => {});
         navigateToDestination(callbackUrl);
         return;

@@ -71,16 +71,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ toast: showToast, success, error, info }}>
       {children}
       {/* Toast Notification Container: positioned top-center on mobile, top-right on desktop */}
-      <div className="fixed top-4 inset-x-3 sm:inset-x-auto sm:top-6 sm:right-6 sm:w-96 z-[100] flex flex-col gap-2.5 pointer-events-none">
+      <div className="fixed top-3 inset-x-3 sm:inset-x-auto sm:top-6 sm:right-6 sm:w-96 z-[999] flex flex-col gap-2.5 pointer-events-none pt-[env(safe-area-inset-top,0px)]">
         {toasts.map((t) => (
           <div
             key={t.id}
             className={`pointer-events-auto flex items-start gap-3 p-4 border rounded-sm shadow-2xl transition-all transform animate-in slide-in-from-top-4 duration-300 ${
               t.type === 'success'
-                ? 'bg-[#0C1427] border-[#C5A880] text-white shadow-[#0C1427]/40'
+                ? 'bg-[#0C1427] border-[#C5A880] text-white shadow-2xl shadow-black/50'
                 : t.type === 'error'
-                ? 'bg-rose-950 border-rose-500 text-white shadow-rose-950/40'
-                : 'bg-zinc-900 border-zinc-700 text-white'
+                ? 'bg-[#180B0F] border-red-500/80 text-white shadow-2xl shadow-red-950/60 ring-1 ring-red-500/30'
+                : 'bg-zinc-950 border-zinc-700 text-white shadow-2xl shadow-black/50'
             }`}
           >
             {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-[#C5A880] shrink-0 mt-0.5" />}

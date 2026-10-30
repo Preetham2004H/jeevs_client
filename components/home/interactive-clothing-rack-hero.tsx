@@ -703,7 +703,7 @@ export function InteractiveClothingRackHero({ initialGarments }: InteractiveClot
       aria-label="Interactive Clothing Rack Hero Collection"
     >
       {/* Background Architectural Watermark Typography */}
-      <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden opacity-[0.035] z-0">
+      <div className="hidden lg:flex absolute inset-0 pointer-events-none items-center justify-center overflow-hidden opacity-[0.035] z-0">
         <span className="font-serif text-[18vw] font-bold tracking-[0.2em] uppercase leading-none select-none text-black">
           AVIVEKY
         </span>

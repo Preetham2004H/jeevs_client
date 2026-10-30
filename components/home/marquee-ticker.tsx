@@ -31,7 +31,7 @@ export function MarqueeTicker({ items = [] }: MarqueeTickerProps) {
 
   return (
     <div
-      className="w-full bg-[#0E0E0E] text-white py-3.5 overflow-hidden border-y border-zinc-800 select-none relative"
+      className="w-full bg-[#0A0A0C] text-white py-3.5 overflow-hidden border-t border-zinc-800 border-b-0 select-none relative z-10"
       aria-label="Promotional marquee ribbon"
     >
       <div className="flex w-max animate-marquee-smooth hover:[animation-play-state:paused]">

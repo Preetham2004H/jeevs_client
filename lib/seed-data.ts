@@ -1314,6 +1314,20 @@ export const SEED_PRODUCTS = [
 
 export const SEED_COUPONS = [
   {
+    id: "coup-av10",
+    code: "AV10",
+    discount_type: "percent",
+    discount_percent: 10,
+    discount_amount: 0,
+    min_order_value: 999,
+    usage_limit: 1000,
+    per_user_limit: 1,
+    times_used: 14,
+    expires_at: "2026-12-31T23:59:59Z",
+    active: true,
+    description: "10% inaugural savings on orders above ₹999 (Max 1 use per patron)"
+  },
+  {
     id: "coup-ship10",
     code: "SHIP10",
     discount_type: "percent",

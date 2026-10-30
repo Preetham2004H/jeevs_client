@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, Check, Plus, ShoppingBag, Eye } from 'lucide-react';
+import { Heart, Check, Plus, ShoppingBag, Eye, X } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { useCart } from '@/context/cart-context';
 import { useWishlist } from '@/context/wishlist-context';
@@ -97,23 +97,21 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         </Link>
 
-        {/* Minimalist Badges */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">
-          {product.compare_at_price && product.compare_at_price > product.price && (
-            <span className="bg-[#DC2626] text-white text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-0.5 shadow-xs">
+        {/* Minimalist Clean Luxury Badges */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 z-10 pointer-events-none">
+          {product.compare_at_price && product.compare_at_price > product.price ? (
+            <span className="w-fit bg-[#DC2626] text-white text-[9px] uppercase tracking-[0.18em] font-extrabold px-2 py-0.5 shadow-sm">
               -{Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)}%
             </span>
-          )}
-          {product.is_bestseller && (
-            <span className="bg-[#0E0E0E] text-white text-[9px] uppercase tracking-[0.25em] font-medium px-2 py-0.5">
+          ) : product.is_bestseller ? (
+            <span className="w-fit bg-[#0E0E0E] text-white text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-0.5 shadow-sm">
               Bestseller
             </span>
-          )}
-          {product.is_new && (
-            <span className="bg-[#F6F5F3] text-[#0E0E0E] border border-zinc-300 text-[9px] uppercase tracking-[0.25em] font-medium px-2 py-0.5">
+          ) : product.is_new ? (
+            <span className="w-fit bg-white/95 text-[#0E0E0E] border border-zinc-300 text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-0.5 shadow-xs">
               New
             </span>
-          )}
+          ) : null}
         </div>
 
         {/* Action Buttons: Wishlist & Quick View */}
@@ -162,14 +160,70 @@ export function ProductCard({ product }: ProductCardProps) {
             className="w-8 h-8 rounded-full bg-[#0C1427]/90 text-white shadow-md flex items-center justify-center hover:bg-black active:scale-95 transition-all"
             aria-label="Quick Select Size"
           >
-            <Plus className="w-4 h-4" />
+            {mobileQuickAddOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           </button>
         </div>
 
-        {/* Floating Quick Size Selector on Hover or Mobile Tap */}
+        {/* Mobile Size Selection Overlay Drawer */}
+        {mobileQuickAddOpen && (
+          <div
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs z-30 flex flex-col justify-end p-2.5 animate-in fade-in duration-200"
+          >
+            <div className="bg-white p-3 shadow-2xl space-y-2 border border-zinc-200">
+              <div className="flex items-center justify-between pb-1 border-b border-zinc-100">
+                <span className="text-[10px] uppercase tracking-widest font-bold text-black">
+                  Select Size
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setMobileQuickAddOpen(false);
+                  }}
+                  className="text-zinc-400 hover:text-black p-0.5"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-5 gap-1 pt-1">
+                {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
+                  const isAvailable = product.available_sizes?.includes(sz);
+                  return (
+                    <button
+                      key={sz}
+                      disabled={!isAvailable}
+                      onClick={(e) => {
+                        setSelectedSize(sz);
+                        handleQuickAdd(e, sz);
+                        setMobileQuickAddOpen(false);
+                      }}
+                      className={`h-7 text-[10px] font-sans font-medium transition-all flex items-center justify-center rounded-xs ${
+                        !isAvailable
+                          ? 'bg-zinc-100 text-zinc-300 cursor-not-allowed line-through'
+                          : sz === selectedSize && justAdded
+                          ? 'bg-emerald-600 text-white'
+                          : 'border border-zinc-300 hover:border-black hover:bg-black hover:text-white text-zinc-900 bg-white active:bg-black active:text-white'
+                      }`}
+                      title={isAvailable ? `Add Size ${sz}` : 'Out of Stock'}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Desktop Quick Size Selector on Hover */}
         <div
-          className={`absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md p-3 border-t border-zinc-200 transition-all duration-300 flex items-center justify-between z-20 ${
-            isHovered || mobileQuickAddOpen
+          className={`absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md px-3 py-2.5 border-t border-zinc-200 transition-all duration-300 hidden sm:flex items-center justify-between z-20 ${
+            isHovered
               ? 'translate-y-0 opacity-100 pointer-events-auto'
               : 'translate-y-full opacity-0 pointer-events-none'
           }`}
@@ -187,7 +241,6 @@ export function ProductCard({ product }: ProductCardProps) {
                   onClick={(e) => {
                     setSelectedSize(sz);
                     handleQuickAdd(e, sz);
-                    setMobileQuickAddOpen(false);
                   }}
                   className={`w-7 h-7 text-[11px] font-sans font-medium transition-all flex items-center justify-center rounded-full ${
                     !isAvailable

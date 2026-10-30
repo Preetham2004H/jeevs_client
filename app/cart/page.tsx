@@ -262,7 +262,7 @@ export default function CartPage() {
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      placeholder="e.g. SHIP10 or LUXE500"
+                      placeholder="e.g. AV10 or LUXE500"
                       className="flex-1 px-3 py-2 text-xs font-mono uppercase bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
                     />
                     <button
@@ -274,7 +274,7 @@ export default function CartPage() {
                     </button>
                   </div>
                   <p className="text-[10px] text-zinc-400">
-                    Try <strong>SHIP10</strong> for 10% savings or <strong>LUXE500</strong> for orders &gt; ₹2,499
+                    Try <strong>AV10</strong> for 10% savings or <strong>LUXE500</strong> for orders &gt; ₹2,499
                   </p>
                 </form>
               )}

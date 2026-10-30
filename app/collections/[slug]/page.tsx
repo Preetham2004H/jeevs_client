@@ -46,24 +46,45 @@ export default function CollectionPage() {
   const params = useParams();
   const slug = (params?.slug as string) || 'all';
 
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = sessionStorage.getItem('aviveky_cached_products');
+        if (cached) return JSON.parse(cached);
+      } catch {}
+    }
+    return [];
+  });
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [sortOption, setSortOption] = useState('recommended');
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
+    let isMounted = true;
+    if (products.length === 0) {
+      setLoading(true);
+    }
     fetch('/api/products')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success) {
-          setProducts(data.products || []);
+        if (!isMounted) return;
+        if (data.success && data.products) {
+          setProducts(data.products);
+          try {
+            sessionStorage.setItem('aviveky_cached_products', JSON.stringify(data.products));
+          } catch {}
           if (data.categories) setCategories(data.categories);
         }
       })
       .catch((err) => console.error('Error fetching collection products:', err))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   // Filter products by collection slug
@@ -173,10 +194,18 @@ export default function CollectionPage() {
         </div>
 
         {/* Product Grid */}
-        {loading ? (
-          <div className="py-24 text-center text-xs uppercase tracking-widest text-zinc-400">
-            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-black" />
-            Loading Collection...
+        {loading && filteredProducts.length === 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="flex flex-col space-y-3 animate-pulse">
+                <div className="aspect-[3/4] w-full bg-zinc-200/80 rounded-none relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]" />
+                </div>
+                <div className="h-3 bg-zinc-200 w-3/4 rounded-xs" />
+                <div className="h-2.5 bg-zinc-100 w-1/3 rounded-xs" />
+                <div className="h-3.5 bg-zinc-200 w-1/2 rounded-xs" />
+              </div>
+            ))}
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="py-20 text-center bg-[#FAF8F5] border border-zinc-200 p-8 space-y-4">

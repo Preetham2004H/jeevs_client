@@ -18,6 +18,7 @@ import {
   Mail,
   User,
   Truck,
+  AlertCircle,
 } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/context/toast-context';
@@ -58,6 +59,7 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [stateName, setStateName] = useState('');
   const [postalCode, setPostalCode] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [paymentProcessing, setPaymentProcessing] = useState(false);
   const [paymentMethod] = useState<'razorpay'>('razorpay');
@@ -73,7 +75,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const saved = sessionStorage.getItem('shipfold_checkout_draft');
+      const saved = sessionStorage.getItem('aviveky_checkout_draft');
       if (saved) {
         const d = JSON.parse(saved);
         if (d.fullName) setFullName((prev) => prev || d.fullName);
@@ -92,7 +94,7 @@ export default function CheckoutPage() {
     if (typeof window === 'undefined') return;
     if (street || city || phone || postalCode) {
       sessionStorage.setItem(
-        'shipfold_checkout_draft',
+        'aviveky_checkout_draft',
         JSON.stringify({ fullName, phone, email, street, apartment, city, stateName, postalCode })
       );
     }
@@ -148,13 +150,65 @@ export default function CheckoutPage() {
   const handleSelectAddress = (addr: Address) => {
     setSelectedAddressId(addr.id);
     populateAddressForm(addr);
+    setErrors({});
   };
 
   const handlePayment = async () => {
-    if (!fullName || !phone || !street || !city || !stateName || !postalCode) {
-      error('Address Incomplete', 'Please fill in all mandatory delivery destination fields.');
+    const newErrors: Record<string, string> = {};
+
+    if (!fullName.trim()) {
+      newErrors.fullName = 'Please enter your full delivery name';
+    } else if (fullName.trim().length < 2) {
+      newErrors.fullName = 'Full name must contain at least 2 characters';
+    }
+
+    const cleanPhone = phone.replace(/\D/g, '');
+    if (!cleanPhone) {
+      newErrors.phone = 'Mobile number is required for delivery updates';
+    } else if (cleanPhone.length < 10) {
+      newErrors.phone = 'Enter valid 10-digit mobile number';
+    }
+
+    if (!email.trim()) {
+      newErrors.email = 'Email address is required for receipt & tracking';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      newErrors.email = 'Please provide a valid email address';
+    }
+
+    if (!street.trim()) {
+      newErrors.street = 'Street address & residence name is mandatory';
+    } else if (street.trim().length < 5) {
+      newErrors.street = 'Please enter complete house/flat and street details';
+    }
+
+    if (!city.trim()) {
+      newErrors.city = 'City name is required';
+    }
+
+    if (!stateName.trim()) {
+      newErrors.stateName = 'State / province is required';
+    }
+
+    const cleanPin = postalCode.trim();
+    if (!cleanPin) {
+      newErrors.postalCode = 'Postal PIN code is required';
+    } else if (!/^\d{6}$/.test(cleanPin)) {
+      newErrors.postalCode = 'Please enter a valid 6-digit PIN code';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      error('Mandatory Fields Required', 'Please complete the highlighted red delivery fields to proceed.');
+      const firstKey = Object.keys(newErrors)[0];
+      const el = document.getElementById(`checkout-${firstKey}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+      }
       return;
     }
+
+    setErrors({});
 
     if (items.length === 0) {
       error('Empty Bag', 'Your shopping bag contains no garments.');
@@ -444,104 +498,202 @@ export default function CheckoutPage() {
               <div className="space-y-4 pt-2">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                    <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.fullName ? 'text-red-600' : 'text-zinc-700'}`}>
                       Full Name *
                     </label>
                     <input
+                      id="checkout-fullName"
                       type="text"
                       required
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        if (errors.fullName) setErrors((prev) => { const n = { ...prev }; delete n.fullName; return n; });
+                      }}
                       placeholder="e.g. Lord Alexander Wright"
-                      className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                      className={`w-full px-3 py-2.5 text-xs transition-all duration-200 outline-none ${
+                        errors.fullName
+                          ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                          : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                      }`}
                     />
+                    {errors.fullName && (
+                      <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                        <span>{errors.fullName}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                    <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.phone ? 'text-red-600' : 'text-zinc-700'}`}>
                       Contact Phone *
                     </label>
                     <input
+                      id="checkout-phone"
                       type="tel"
                       required
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (errors.phone) setErrors((prev) => { const n = { ...prev }; delete n.phone; return n; });
+                      }}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2 text-xs font-mono bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                      className={`w-full px-3 py-2.5 text-xs font-mono transition-all duration-200 outline-none ${
+                        errors.phone
+                          ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                          : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                      }`}
                     />
+                    {errors.phone && (
+                      <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                        <span>{errors.phone}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                  <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.email ? 'text-red-600' : 'text-zinc-700'}`}>
                     Patron Email for Invoice & Tracking *
                   </label>
                   <input
+                    id="checkout-email"
                     type="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="patron@shipfold.com"
-                    className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errors.email) setErrors((prev) => { const n = { ...prev }; delete n.email; return n; });
+                    }}
+                    placeholder="patron@aviveky.com"
+                    className={`w-full px-3 py-2.5 text-xs transition-all duration-200 outline-none ${
+                      errors.email
+                        ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                        : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                    }`}
                   />
+                  {errors.email && (
+                    <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                      <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                      <span>{errors.email}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                  <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.street ? 'text-red-600' : 'text-zinc-700'}`}>
                     Street Address & Estate / Residence *
                   </label>
                   <input
+                    id="checkout-street"
                     type="text"
                     required
                     value={street}
-                    onChange={(e) => setStreet(e.target.value)}
+                    onChange={(e) => {
+                      setStreet(e.target.value);
+                      if (errors.street) setErrors((prev) => { const n = { ...prev }; delete n.street; return n; });
+                    }}
                     placeholder="Penthouse 14B, The Regency Residences"
-                    className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                    className={`w-full px-3 py-2.5 text-xs transition-all duration-200 outline-none ${
+                      errors.street
+                        ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                        : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                    }`}
                   />
+                  {errors.street && (
+                    <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                      <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                      <span>{errors.street}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                    <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.city ? 'text-red-600' : 'text-zinc-700'}`}>
                       City *
                     </label>
                     <input
+                      id="checkout-city"
                       type="text"
                       required
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
+                      onChange={(e) => {
+                        setCity(e.target.value);
+                        if (errors.city) setErrors((prev) => { const n = { ...prev }; delete n.city; return n; });
+                      }}
                       placeholder="Bengaluru"
-                      className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                      className={`w-full px-3 py-2.5 text-xs transition-all duration-200 outline-none ${
+                        errors.city
+                          ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                          : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                      }`}
                     />
+                    {errors.city && (
+                      <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                        <span>{errors.city}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                    <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.stateName ? 'text-red-600' : 'text-zinc-700'}`}>
                       State / Province *
                     </label>
                     <input
+                      id="checkout-stateName"
                       type="text"
                       required
                       value={stateName}
-                      onChange={(e) => setStateName(e.target.value)}
+                      onChange={(e) => {
+                        setStateName(e.target.value);
+                        if (errors.stateName) setErrors((prev) => { const n = { ...prev }; delete n.stateName; return n; });
+                      }}
                       placeholder="Karnataka"
-                      className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                      className={`w-full px-3 py-2.5 text-xs transition-all duration-200 outline-none ${
+                        errors.stateName
+                          ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                          : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                      }`}
                     />
+                    {errors.stateName && (
+                      <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                        <span>{errors.stateName}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-zinc-700 mb-1">
+                    <label className={`block text-xs uppercase tracking-wider font-semibold mb-1 ${errors.postalCode ? 'text-red-600' : 'text-zinc-700'}`}>
                       Postal Pincode *
                     </label>
                     <input
+                      id="checkout-postalCode"
                       type="text"
                       required
                       maxLength={6}
                       value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
+                      onChange={(e) => {
+                        setPostalCode(e.target.value);
+                        if (errors.postalCode) setErrors((prev) => { const n = { ...prev }; delete n.postalCode; return n; });
+                      }}
                       placeholder="560001"
-                      className="w-full px-3 py-2 text-xs font-mono bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                      className={`w-full px-3 py-2.5 text-xs font-mono transition-all duration-200 outline-none ${
+                        errors.postalCode
+                          ? 'border-2 border-red-500 bg-red-50/70 text-red-950 placeholder:text-red-300 focus:border-red-600 focus:ring-2 focus:ring-red-200 shadow-sm shadow-red-100'
+                          : 'bg-zinc-50 border border-zinc-300 focus:bg-white focus:border-[#0C1427]'
+                      }`}
                     />
+                    {errors.postalCode && (
+                      <p className="text-[11px] text-red-600 font-medium flex items-center gap-1 mt-1.5 animate-in fade-in duration-200">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                        <span>{errors.postalCode}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -660,7 +812,7 @@ export default function CheckoutPage() {
               </button>
 
               <p className="text-[10px] text-zinc-400 text-center leading-relaxed">
-                By confirming order you agree to Shipfold Atelier Terms of Confection & Concierge Service.
+                By confirming order you agree to AVIVEKY Atelier Terms of Service & Privacy Policy.
               </p>
             </div>
           </div>

@@ -35,6 +35,7 @@ import { useWishlist } from '@/context/wishlist-context';
 import { useToast } from '@/context/toast-context';
 import { getWhatsAppProductOrderUrl } from '@/lib/whatsapp';
 import { ProductCard } from '@/components/shop/product-card';
+import { SizeGuideModal } from '@/components/shop/size-guide-modal';
 
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
   const router = useRouter();
@@ -42,11 +43,12 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   const { isSignedIn: isClerkSignedIn } = useUser();
   const isAuthenticated = isClerkSignedIn || status === 'authenticated';
   const { addToCart } = useCart();
-  const { success, error } = useToast();
+  const { success, error, info } = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
 
   // Selection states
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -261,7 +263,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 py-10 lg:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-3 pb-10 sm:py-8 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: High-Res Vertical Photo Stream & Gallery (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
@@ -365,7 +367,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono font-bold text-[#0E0E0E] bg-white px-1.5 py-0.5 text-[10px] border border-zinc-200">
-                        SHIP10
+                        AV10
                       </span>
                       <span className="text-zinc-800 text-[11px]">10% Inaugural savings</span>
                     </div>
@@ -373,8 +375,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText('SHIP10');
-                      success('Code Copied', 'SHIP10 copied to clipboard');
+                      navigator.clipboard.writeText('AV10');
+                      success('Code Copied', 'AV10 copied to clipboard');
                     }}
                     className="text-[10px] uppercase tracking-wider font-semibold text-[#0E0E0E] hover:opacity-75 transition-opacity flex items-center gap-1 luxury-link"
                   >
@@ -447,8 +449,8 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </span>
                 <button
                   type="button"
-                  onClick={() => setOpenAccordion('sizing')}
-                  className="text-zinc-500 luxury-underline uppercase text-[10px] tracking-widest font-medium hover:text-black transition-colors"
+                  onClick={() => setIsSizeGuideOpen(true)}
+                  className="text-zinc-600 luxury-underline uppercase text-[10px] tracking-widest font-semibold hover:text-black transition-colors flex items-center gap-1"
                 >
                   Size Guide
                 </button>
@@ -459,22 +461,37 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   const variantForSize = product.variants?.find(
                     (v) => v.color_name === currentColor.name && v.size === sz
                   );
-                  const isAvailable = variantForSize && variantForSize.stock > 0;
+                  const isAvailable = Boolean(variantForSize && variantForSize.stock > 0);
 
                   return (
                     <button
                       key={sz}
-                      disabled={!isAvailable}
-                      onClick={() => setSelectedSize(sz)}
-                      className={`py-2.5 text-xs font-sans font-medium transition-all rounded-full border ${
+                      type="button"
+                      onClick={() => {
+                        if (!isAvailable) {
+                          info(`Size ${sz} is Sold Out`, 'This size is currently depleted. Restocking shortly.');
+                          return;
+                        }
+                        setSelectedSize(sz);
+                      }}
+                      className={`relative py-2.5 text-xs font-sans font-medium transition-all rounded-full border overflow-hidden ${
                         !isAvailable
-                          ? 'bg-zinc-100 text-zinc-300 border-zinc-200 cursor-not-allowed line-through'
+                          ? 'bg-zinc-100/90 text-zinc-400 border-zinc-200 cursor-pointer hover:border-rose-400'
                           : selectedSize === sz
-                          ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                          : 'bg-white text-zinc-800 border-zinc-300 hover:border-black'
+                          ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-sm'
+                          : 'bg-white text-zinc-800 border-zinc-300 hover:border-black active:bg-zinc-100'
                       }`}
+                      title={isAvailable ? `Select Size ${sz}` : `Size ${sz} - Currently Out of Stock`}
                     >
-                      {sz}
+                      <span className={!isAvailable ? 'opacity-40' : ''}>{sz}</span>
+                      {!isAvailable && (
+                        <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <span className="w-full h-[1.5px] bg-rose-500/80 -rotate-25 scale-x-90" />
+                          <span className="absolute bottom-0.5 text-[6.5px] font-bold uppercase tracking-tight text-rose-600 scale-90">
+                            Out
+                          </span>
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -854,6 +871,13 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
           </div>
         )}
       </div>
+
+      {/* Interactive Size Guide Modal */}
+      <SizeGuideModal
+        isOpen={isSizeGuideOpen}
+        onClose={() => setIsSizeGuideOpen(false)}
+        productType={product?.category_name || 'Heavyweight Garment'}
+      />
     </div>
   );
 }

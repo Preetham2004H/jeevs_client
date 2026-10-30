@@ -274,12 +274,18 @@ function ShopContent() {
 
           {/* Product Grid */}
           <div className="lg:col-span-3">
-            {loading ? (
-              <div className="py-24 text-center">
-                <RefreshCw className="w-5 h-5 animate-spin mx-auto text-zinc-400 mb-3" />
-                <p className="font-serif text-base text-zinc-700">
-                  Loading the AVIVEKY Collection...
-                </p>
+            {loading && products.length === 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="flex flex-col space-y-3 animate-pulse">
+                    <div className="aspect-[3/4] w-full bg-zinc-200/80 rounded-none relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]" />
+                    </div>
+                    <div className="h-3 bg-zinc-200 w-3/4 rounded-xs" />
+                    <div className="h-2.5 bg-zinc-100 w-1/3 rounded-xs" />
+                    <div className="h-3.5 bg-zinc-200 w-1/2 rounded-xs" />
+                  </div>
+                ))}
               </div>
             ) : products.length === 0 ? (
               <div className="bg-[#F6F5F3] p-12 text-center">

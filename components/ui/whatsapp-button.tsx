@@ -76,14 +76,14 @@ export function WhatsAppButton({ phoneNumber = '918310274918' }: { phoneNumber?:
       {/* Floating Trigger Pill */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="group flex items-center gap-2.5 px-4 py-3 bg-[#0C1427] hover:bg-[#1B2541] text-white border border-[#C5A880]/50 shadow-luxury-lg transition-all transform hover:scale-105"
+        className="group flex items-center gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full sm:rounded-full bg-emerald-600 sm:bg-[#0C1427] hover:bg-emerald-700 sm:hover:bg-[#1B2541] text-white border-2 border-white sm:border-[#C5A880]/50 shadow-2xl transition-all transform hover:scale-105 active:scale-95"
         aria-label="Open WhatsApp Concierge"
       >
         <div className="relative">
-          <div className="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center text-white">
-            <MessageCircle className="w-3.5 h-3.5" />
+          <div className="w-6 h-6 flex items-center justify-center text-white">
+            <MessageCircle className="w-6 h-6 sm:w-4 sm:h-4" />
           </div>
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#0C1427] animate-ping" />
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-300 ring-2 ring-emerald-600 sm:ring-[#0C1427] animate-ping" />
         </div>
         <div className="text-left hidden sm:block">
           <span className="text-[9px] uppercase tracking-[0.25em] text-[#C5A880] font-bold block leading-none">
