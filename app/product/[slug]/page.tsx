@@ -270,10 +270,14 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             {/* Main Stage Image */}
             <div className="relative aspect-[3/4] w-full bg-[#F6F5F3] overflow-hidden group">
               <Image
-                src={galleryImages[activeImageIndex] || galleryImages[0]}
+                src={galleryImages[activeImageIndex] || galleryImages[0] || '/products/tee_black.jpg'}
                 alt={product.title}
                 fill
                 priority
+                onError={(e) => {
+                  const el = e.target as HTMLImageElement;
+                  if (el) el.src = '/products/tee_black.jpg';
+                }}
                 className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-103"
               />
 
@@ -298,7 +302,16 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                         : 'opacity-60 hover:opacity-100'
                     }`}
                   >
-                    <Image src={img} alt="" fill className="object-cover" />
+                    <Image
+                      src={img}
+                      alt=""
+                      fill
+                      onError={(e) => {
+                        const el = e.target as HTMLImageElement;
+                        if (el) el.src = '/products/tee_black.jpg';
+                      }}
+                      className="object-cover"
+                    />
                   </button>
                 ))}
               </div>
@@ -462,34 +475,33 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                     (v) => v.color_name === currentColor.name && v.size === sz
                   );
                   const isAvailable = Boolean(variantForSize && variantForSize.stock > 0);
+                  const isSelected = selectedSize === sz;
 
                   return (
                     <button
                       key={sz}
                       type="button"
                       onClick={() => {
-                        if (!isAvailable) {
-                          info(`Size ${sz} is Sold Out`, 'This size is currently depleted. Restocking shortly.');
-                          return;
-                        }
                         setSelectedSize(sz);
+                        if (!isAvailable) {
+                          info(`Size ${sz} is Currently Depleted`, 'Our atelier can craft it on special request via Concierge.');
+                        }
                       }}
-                      className={`relative py-2.5 text-xs font-sans font-medium transition-all rounded-full border overflow-hidden ${
-                        !isAvailable
-                          ? 'bg-zinc-100/90 text-zinc-400 border-zinc-200 cursor-pointer hover:border-rose-400'
-                          : selectedSize === sz
+                      className={`relative py-2 px-1 text-xs font-sans font-medium transition-all rounded-full border flex flex-col items-center justify-center ${
+                        isSelected && isAvailable
                           ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-sm'
+                          : isSelected && !isAvailable
+                          ? 'bg-rose-50 text-rose-900 border-rose-400 ring-2 ring-rose-200'
+                          : !isAvailable
+                          ? 'bg-zinc-50 text-zinc-400 border-zinc-200 hover:border-zinc-300'
                           : 'bg-white text-zinc-800 border-zinc-300 hover:border-black active:bg-zinc-100'
                       }`}
-                      title={isAvailable ? `Select Size ${sz}` : `Size ${sz} - Currently Out of Stock`}
+                      title={isAvailable ? `Select Size ${sz}` : `Size ${sz} - Sold Out`}
                     >
-                      <span className={!isAvailable ? 'opacity-40' : ''}>{sz}</span>
+                      <span className={!isAvailable ? 'line-through text-zinc-400' : ''}>{sz}</span>
                       {!isAvailable && (
-                        <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                          <span className="w-full h-[1.5px] bg-rose-500/80 -rotate-25 scale-x-90" />
-                          <span className="absolute bottom-0.5 text-[6.5px] font-bold uppercase tracking-tight text-rose-600 scale-90">
-                            Out
-                          </span>
+                        <span className="text-[7.5px] font-bold uppercase tracking-tighter text-rose-600 leading-none mt-0.5">
+                          Out
                         </span>
                       )}
                     </button>
@@ -553,15 +565,23 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 <button
                   disabled={isOutOfStock}
                   onClick={handleAddToCart}
-                  className="flex-1 py-4 rounded-full bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E] text-[11px] uppercase tracking-[0.25em] font-medium transition-all shadow-sm disabled:opacity-50 text-center"
+                  className={`flex-1 py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-sm ${
+                    isOutOfStock
+                      ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed'
+                      : 'bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E]'
+                  }`}
                 >
-                  {isOutOfStock ? 'Sold Out' : 'Place in Cart'}
+                  {isOutOfStock ? `Size ${selectedSize} Sold Out` : 'Place in Cart'}
                 </button>
 
                 <button
                   disabled={isOutOfStock}
                   onClick={handleBuyNow}
-                  className="flex-1 py-4 rounded-full bg-[#0E0E0E] hover:bg-zinc-800 text-white text-[11px] uppercase tracking-[0.25em] font-medium transition-all shadow-md disabled:opacity-50 text-center"
+                  className={`flex-1 py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-md ${
+                    isOutOfStock
+                      ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed'
+                      : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white'
+                  }`}
                 >
                   {isOutOfStock ? 'Sold Out' : 'Buy Now'}
                 </button>
@@ -581,15 +601,27 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </button>
               </div>
 
-              {/* Order via WhatsApp CTA */}
+              {/* Order / Request via WhatsApp CTA */}
               <a
-                href={getPDPWhatsAppUrl()}
+                href={
+                  isOutOfStock
+                    ? `https://wa.me/918310274918?text=${encodeURIComponent(`Hello AVIVEKY, I would like to reserve / request restock for ${product.title} in size ${selectedSize}. Please notify me when available.`)}`
+                    : getPDPWhatsAppUrl()
+                }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 rounded-full bg-white border border-[#0E0E0E] text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white text-[11px] uppercase tracking-[0.22em] font-medium flex items-center justify-center gap-2 transition-all shadow-sm"
+                className={`w-full py-3.5 rounded-full text-[11px] uppercase tracking-[0.22em] font-medium flex items-center justify-center gap-2 transition-all shadow-sm ${
+                  isOutOfStock
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-700/20'
+                    : 'bg-white border border-[#0E0E0E] text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white'
+                }`}
               >
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
-                <span>Order via WhatsApp (8310274918)</span>
+                <MessageCircle className={`w-4 h-4 ${isOutOfStock ? 'text-white' : 'text-emerald-600'}`} />
+                <span>
+                  {isOutOfStock
+                    ? `Request Size ${selectedSize} via WhatsApp`
+                    : 'Order via WhatsApp (8310274918)'}
+                </span>
               </a>
 
 

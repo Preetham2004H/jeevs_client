@@ -89,9 +89,13 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="relative aspect-[3/4] w-full bg-[#F6F5F3] overflow-hidden">
         <Link href={`/product/${product.slug}`} className="block w-full h-full">
           <Image
-            src={displayImage}
+            src={displayImage || '/products/tee_black.jpg'}
             alt={product.title}
             fill
+            onError={(e) => {
+              const el = e.target as HTMLImageElement;
+              if (el) el.src = '/products/tee_black.jpg';
+            }}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-104"
           />
