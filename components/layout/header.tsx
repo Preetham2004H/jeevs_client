@@ -82,7 +82,7 @@ export function Header() {
             </div>
 
             {/* 2. Center: Clean Horizontal Navigation Links (Desktop) */}
-            <nav className="hidden lg:flex items-center space-x-7">
+            <nav className="hidden lg:flex items-center space-x-6 xl:space-x-7">
               <Link
                 href="/collections/all"
                 className={`text-xs uppercase tracking-[0.18em] font-semibold transition-colors ${
@@ -95,25 +95,47 @@ export function Header() {
               </Link>
 
               <Link
-                href="/collections/hoodies"
+                href="/collections/t-shirts"
                 className={`text-xs uppercase tracking-[0.18em] font-semibold transition-colors ${
-                  pathname === '/collections/hoodies'
+                  pathname === '/collections/t-shirts'
                     ? 'text-[#0E0E0E] font-bold border-b border-[#0E0E0E] pb-1'
                     : 'text-zinc-600 hover:text-black luxury-link'
                 }`}
               >
-                Hoodies
+                T-Shirts
               </Link>
 
               <Link
-                href="/collections/oversized-t-shirt"
+                href="/collections/oversized-t-shirts"
                 className={`text-xs uppercase tracking-[0.18em] font-semibold transition-colors ${
-                  pathname === '/collections/oversized-t-shirt'
+                  pathname === '/collections/oversized-t-shirts' || pathname === '/collections/oversized-t-shirt'
                     ? 'text-[#0E0E0E] font-bold border-b border-[#0E0E0E] pb-1'
                     : 'text-zinc-600 hover:text-black luxury-link'
                 }`}
               >
                 Oversized
+              </Link>
+
+              <Link
+                href="/collections/plain-t-shirts"
+                className={`text-xs uppercase tracking-[0.18em] font-semibold transition-colors ${
+                  pathname === '/collections/plain-t-shirts'
+                    ? 'text-[#0E0E0E] font-bold border-b border-[#0E0E0E] pb-1'
+                    : 'text-zinc-600 hover:text-black luxury-link'
+                }`}
+              >
+                Plain Tees
+              </Link>
+
+              <Link
+                href="/collections/plain-oversized-t-shirts"
+                className={`text-xs uppercase tracking-[0.18em] font-semibold transition-colors ${
+                  pathname === '/collections/plain-oversized-t-shirts'
+                    ? 'text-[#0E0E0E] font-bold border-b border-[#0E0E0E] pb-1'
+                    : 'text-zinc-600 hover:text-black luxury-link'
+                }`}
+              >
+                Plain Oversized
               </Link>
 
               <Link
@@ -273,18 +295,32 @@ export function Header() {
                 All Streetwear Drops
               </Link>
               <Link
-                href="/collections/hoodies"
+                href="/collections/t-shirts"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block text-sm uppercase tracking-widest font-semibold text-zinc-800 hover:text-black"
               >
-                Hoodies &amp; Sweatshirts
+                T-Shirts
               </Link>
               <Link
-                href="/collections/oversized-t-shirt"
+                href="/collections/oversized-t-shirts"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block text-sm uppercase tracking-widest font-semibold text-zinc-800 hover:text-black"
               >
                 Oversized T-Shirts
+              </Link>
+              <Link
+                href="/collections/plain-t-shirts"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block text-sm uppercase tracking-widest font-semibold text-zinc-800 hover:text-black"
+              >
+                Plain T-Shirts
+              </Link>
+              <Link
+                href="/collections/plain-oversized-t-shirts"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block text-sm uppercase tracking-widest font-semibold text-zinc-800 hover:text-black"
+              >
+                Plain Oversized T-Shirts
               </Link>
               <Link
                 href="/custom"
@@ -304,14 +340,14 @@ export function Header() {
 
             <div className="pt-3 border-t border-zinc-200 flex items-center justify-between text-xs">
               <a
-                href="tel:+918310274918"
+                href={`tel:${CONCIERGE_PHONE_DISPLAY.replace(/\s+/g, '')}`}
                 className="text-zinc-800 font-semibold flex items-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5 text-black" />
-                <span>+91 8310274918</span>
+                <span>{CONCIERGE_PHONE_DISPLAY}</span>
               </a>
               <a
-                href="https://wa.me/918310274918?text=Hello%20STiTCH%2C%20I%20would%20like%20to%20inquire%20about%20orders."
+                href="https://wa.me/918310274918?text=Hello%20AVIVEKY%2C%20I%20would%20like%20to%20inquire%20about%20orders."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-emerald-700 font-semibold flex items-center gap-1"

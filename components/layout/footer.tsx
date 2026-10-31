@@ -45,28 +45,28 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-zinc-400 text-xs">
               <li>
-                <Link href="/collections/hoodies" className="hover:text-white transition-colors">
-                  Hoodies &amp; Sweatshirts
+                <Link href="/collections/all" className="hover:text-white transition-colors">
+                  All Streetwear Drops
                 </Link>
               </li>
               <li>
-                <Link href="/collections/oversized-t-shirt" className="hover:text-white transition-colors">
+                <Link href="/collections/t-shirts" className="hover:text-white transition-colors">
+                  T-Shirts
+                </Link>
+              </li>
+              <li>
+                <Link href="/collections/oversized-t-shirts" className="hover:text-white transition-colors">
                   Oversized T-Shirts
                 </Link>
               </li>
               <li>
-                <Link href="/collections/polo-t-shirts" className="hover:text-white transition-colors">
-                  Polo T-Shirts
+                <Link href="/collections/plain-t-shirts" className="hover:text-white transition-colors">
+                  Plain T-Shirts
                 </Link>
               </li>
               <li>
-                <Link href="/collections/jeans-shirt" className="hover:text-white transition-colors">
-                  Jeans Shirts
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections/hot-sale" className="hover:text-white transition-colors">
-                  Hot Sale Drops
+                <Link href="/collections/plain-oversized-t-shirts" className="hover:text-white transition-colors">
+                  Plain Oversized T-Shirts
                 </Link>
               </li>
             </ul>

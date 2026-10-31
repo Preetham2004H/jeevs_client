@@ -56,8 +56,12 @@ export async function getAllProducts(filters?: {
     const params: unknown[] = [];
 
     if (filters?.category) {
-      query += ` AND (c.slug = ? OR c.id = ?)`;
-      params.push(filters.category, filters.category);
+      if (filters.category === 'oversized-t-shirt' || filters.category === 'oversized-t-shirts') {
+        query += ` AND (c.slug IN ('oversized-t-shirts', 'oversized-t-shirt') OR c.id IN ('cat_oversized-t-shirts', 'cat_oversized-t-shirt'))`;
+      } else {
+        query += ` AND (c.slug = ? OR c.id = ?)`;
+        params.push(filters.category, filters.category);
+      }
     }
 
     if (filters?.search && filters.search.trim()) {

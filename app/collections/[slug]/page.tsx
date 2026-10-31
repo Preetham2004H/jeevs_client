@@ -10,35 +10,35 @@ import { ProductCard } from '@/components/shop/product-card';
 const COLLECTION_TITLES: Record<string, { title: string; subtitle: string }> = {
   'all': {
     title: 'All Streetwear Drops',
-    subtitle: 'Browse our complete catalogue of premium anime hoodies, sweatshirts, oversized t-shirts, and tailored streetwear.',
+    subtitle: 'Browse our complete catalogue of premium t-shirts, oversized tees, and tailored luxury essentials.',
   },
-  'best-selling': {
-    title: 'Best Selling Streetwear',
-    subtitle: 'Our most sought-after oversized silhouettes and anime streetwear designs.',
+  't-shirts': {
+    title: 'T-Shirts',
+    subtitle: 'Graphic editions, silkscreened art motifs, and high-density typography prints on combed cotton.',
   },
-  'hot-sale': {
-    title: 'Hot Sale & Special Concessions',
-    subtitle: 'Limited-time drops and exclusive collector pieces with special price concessions.',
-  },
-  'hoodies': {
-    title: 'Heavyweight Hoodies',
-    subtitle: '380 GSM fleece lined hoodies featuring balaclava hoods, anime graphics, and durable stitching.',
+  'oversized-t-shirts': {
+    title: 'Oversized T-Shirts',
+    subtitle: '240 GSM architectural drop-shoulder streetwear oversized tees engineered for structure and presence.',
   },
   'oversized-t-shirt': {
     title: 'Oversized T-Shirts',
-    subtitle: '240 GSM combed cotton down-shoulder and drop-shoulder streetwear t-shirts.',
+    subtitle: '240 GSM architectural drop-shoulder streetwear oversized tees engineered for structure and presence.',
   },
-  'polo-t-shirts': {
-    title: 'Polo T-Shirts',
-    subtitle: 'Engineered mercerized cotton polos for refined casual wear.',
+  'plain-t-shirts': {
+    title: 'Plain T-Shirts',
+    subtitle: 'Minimalist solid everyday luxury essentials crafted from 100% Supima & combed cotton.',
   },
-  'jeans-shirt': {
-    title: 'Jeans & Denim Shirts',
-    subtitle: 'Durable washed denim streetwear overshirts.',
+  'plain-oversized-t-shirts': {
+    title: 'Plain Oversized T-Shirts',
+    subtitle: 'Heavyweight boxy cut plain solid tees engineered with clean drape and zero graphics.',
   },
-  'unique-design-clothes': {
-    title: 'Unique Design Clothes',
-    subtitle: 'Experimental graphics and avant-garde streetwear cuts.',
+  'best-selling': {
+    title: 'Best Selling Streetwear',
+    subtitle: 'Our most sought-after oversized silhouettes and signature street designs.',
+  },
+  'hot-sale': {
+    title: 'Hot Sale & Privilege Concessions',
+    subtitle: 'Limited-time drops and exclusive collector pieces with special price concessions.',
   },
 };
 
@@ -97,11 +97,15 @@ export default function CollectionPage() {
       } else if (slug === 'hot-sale') {
         list = list.filter((p) => p.compare_at_price && p.compare_at_price > p.price);
       } else {
-        const targetCategory = categories.find((c) => c.slug === slug);
+        const normalizedSlug = slug === 'oversized-t-shirt' ? 'oversized-t-shirts' : slug;
+        const targetCategory = categories.find((c) => c.slug === slug || c.slug === normalizedSlug);
         list = list.filter((p) => {
-          const catMatch = p.category_slug === slug || (targetCategory && p.category_id === targetCategory.id);
-          const nameMatch = p.category_name?.toLowerCase().replace(/\s+/g, '-').includes(slug);
-          const titleMatch = p.title.toLowerCase().includes(slug.replace(/-/g, ' '));
+          const catMatch =
+            p.category_slug === slug ||
+            p.category_slug === normalizedSlug ||
+            (targetCategory && p.category_id === targetCategory.id);
+          const nameMatch = p.category_name?.toLowerCase().replace(/\s+/g, '-').includes(normalizedSlug);
+          const titleMatch = p.title.toLowerCase().includes(normalizedSlug.replace(/-/g, ' '));
           return Boolean(catMatch || nameMatch || titleMatch);
         });
       }

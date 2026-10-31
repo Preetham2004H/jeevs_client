@@ -255,8 +255,11 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             Home
           </Link>
           <span>/</span>
-          <Link href="/shop" className="hover:text-black transition-colors">
-            T-Shirts
+          <Link
+            href={product.category_slug ? `/collections/${product.category_slug}` : '/collections/all'}
+            className="hover:text-black transition-colors"
+          >
+            {product.category_name || 'T-Shirts'}
           </Link>
           <span>/</span>
           <span className="text-[#0E0E0E] font-medium truncate max-w-xs">{product.title}</span>

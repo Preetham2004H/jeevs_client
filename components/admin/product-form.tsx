@@ -27,13 +27,9 @@ interface ProductFormProps {
 
 const DEFAULT_CATEGORIES = [
   { id: 'cat_t-shirts', name: 'T-Shirts' },
-  { id: 'cat_oversized-t-shirt', name: 'Oversized T-Shirts' },
-  { id: 'cat_hoodies', name: 'Hoodies' },
-  { id: 'cat_polo-t-shirts', name: 'Polo T-Shirts' },
-  { id: 'cat_sweaters', name: 'Sweatshirts' },
-  { id: 'cat-henleys', name: 'Henleys' },
-  { id: 'cat_jeans-shirt', name: 'Jeans & Shirts' },
-  { id: 'cat_trending', name: 'Trending' },
+  { id: 'cat_oversized-t-shirts', name: 'Oversized T-Shirts' },
+  { id: 'cat_plain-t-shirts', name: 'Plain T-Shirts' },
+  { id: 'cat_plain-oversized-t-shirts', name: 'Plain Oversized T-Shirts' },
 ];
 
 const STANDARD_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
