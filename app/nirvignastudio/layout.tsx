@@ -32,6 +32,7 @@ const ADMIN_NAV = [
   { label: 'Marquee Ribbons', href: '/nirvignastudio/marquee', icon: Repeat },
   { label: 'Social Proof Alerts', href: '/nirvignastudio/social-proof', icon: BellRing },
   { label: 'Product Archive', href: '/nirvignastudio/products', icon: Boxes },
+  { label: 'Category Master', href: '/nirvignastudio/categories', icon: Tag },
   { label: 'Client Orders', href: '/nirvignastudio/orders', icon: ShoppingBag },
   { label: 'Privilege Coupons', href: '/nirvignastudio/coupons', icon: Tag },
   { label: 'Inventory & Stock', href: '/nirvignastudio/inventory', icon: Boxes },

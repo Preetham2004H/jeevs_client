@@ -538,7 +538,7 @@ export default function AdminPlacementsPage() {
                     type="text"
                     value={linkUrl}
                     onChange={(e) => setLinkUrl(e.target.value)}
-                    placeholder="/shop or /shop?category=monogram"
+                    placeholder="/collections/oversized-t-shirts or /collections/plain-t-shirts"
                     className="w-full border border-zinc-300 p-2.5 text-xs text-black focus:outline-none focus:border-black"
                   />
                 </div>

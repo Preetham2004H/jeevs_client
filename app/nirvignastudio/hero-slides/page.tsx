@@ -390,6 +390,28 @@ export default function AdminHeroSlidesPage() {
                     placeholder="/collections/all"
                     className="w-full px-3 py-2 border border-zinc-300 text-black focus:outline-none focus:border-black text-sm"
                   />
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {[
+                      { label: 'All', link: '/collections/all' },
+                      { label: 'T-Shirts', link: '/collections/t-shirts' },
+                      { label: 'Oversized', link: '/collections/oversized-t-shirts' },
+                      { label: 'Plain Tees', link: '/collections/plain-t-shirts' },
+                      { label: 'Plain Oversized', link: '/collections/plain-oversized-t-shirts' },
+                    ].map((btn) => (
+                      <button
+                        key={btn.link}
+                        type="button"
+                        onClick={() => setButtonLink(btn.link)}
+                        className={`text-[10px] px-2 py-0.5 border ${
+                          buttonLink === btn.link
+                            ? 'bg-black text-white border-black'
+                            : 'bg-zinc-50 border-zinc-300 text-zinc-600 hover:border-black'
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 

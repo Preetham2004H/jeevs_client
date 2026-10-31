@@ -45,7 +45,7 @@ export function CollectionCards({ categories = [] }: CollectionCardsProps) {
               {/* Image Circle Container */}
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-zinc-100 mb-3 border border-zinc-100 group-hover:scale-105 transition-transform duration-500">
                 <Image
-                  src={cat.image_url || 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/B_11.png'}
+                  src={cat.image_url || '/products/tee_graphic_black.jpg'}
                   alt={cat.name}
                   fill
                   className="object-cover object-center"

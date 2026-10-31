@@ -4,7 +4,7 @@ export const SEED_CATEGORIES = [
     name: "T-Shirts",
     slug: "t-shirts",
     description: "Graphic & artisan luxury combed cotton streetwear t-shirts.",
-    image_url: "https://stitchclothes-shop.myshopify.com/cdn/shop/files/B_11.png?v=1737626130&width=800",
+    image_url: "/products/tee_graphic_black.jpg",
     display_order: 1
   },
   {
@@ -12,15 +12,15 @@ export const SEED_CATEGORIES = [
     name: "Oversized T-Shirts",
     slug: "oversized-t-shirts",
     description: "240 GSM architectural drop-shoulder streetwear oversized tees.",
-    image_url: "https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitleddesign_84.png?v=1737625271&width=800",
+    image_url: "https://cdn.shopify.com/s/files/1/0739/6543/7167/files/Artboard1Mockup_24.png?v=1737624691",
     display_order: 2
   },
   {
     id: "cat_plain-t-shirts",
     name: "Plain T-Shirts",
     slug: "plain-t-shirts",
-    description: "Minimalist solid luxury essentials crafted with 100% Supima & combed cotton.",
-    image_url: "https://stitchclothes-shop.myshopify.com/cdn/shop/files/B.png?v=1737625378&width=800",
+    description: "Minimalist solid everyday luxury essentials crafted from 100% Supima & combed cotton.",
+    image_url: "/products/tee_white.jpg",
     display_order: 3
   },
   {
@@ -28,7 +28,7 @@ export const SEED_CATEGORIES = [
     name: "Plain Oversized T-Shirts",
     slug: "plain-oversized-t-shirts",
     description: "Heavyweight boxy cut plain solid tees engineered for clean streetwear drape.",
-    image_url: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=800&auto=format&fit=crop",
+    image_url: "/products/tee_olive.jpg",
     display_order: 4
   }
 ];

@@ -18,7 +18,7 @@ export { db, getDb, isD1Configured, getD1Config } from './client';
 export type { D1Database, D1PreparedStatement, D1Result, D1Config } from './client';
 
 // 2. Categories
-export { getCategories } from './categories';
+export { getCategories, getCategoriesWithCounts, saveCategoryAdmin } from './categories';
 
 // 3. Products & Variants
 export {
