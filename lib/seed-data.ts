@@ -1358,33 +1358,9 @@ export const SEED_COUPONS = [
 export const SEED_ADMIN_USER = {
   id: "usr-admin-director",
   name: "Master Tailor & Director",
-  email: "admin@shipfold.com",
+  email: "admin@aviveky.com",
   role: "admin",
   status: "active",
   phone: "+91 800 900 7447",
   avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop"
-};
-
-export const SEED_DEMO_USER = {
-  id: "usr-demo-patron",
-  name: "Alexander Wright",
-  email: "alexander@shipfold.com",
-  role: "customer",
-  status: "active",
-  phone: "+91 98765 43210",
-  avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop"
-};
-
-export const SEED_DEMO_ADDRESS = {
-  id: "addr-demo-default",
-  user_id: "usr-demo-patron",
-  full_name: "Alexander Wright",
-  phone: "+91 98765 43210",
-  street: "Penthouse 14B, The Regency Residences, Lavelle Road",
-  apartment: "Floor 14",
-  city: "Bengaluru",
-  state: "Karnataka",
-  postal_code: "560001",
-  country: "India",
-  is_default: true
 };

@@ -21,6 +21,7 @@ import {
 import { getAuthenticatedUser } from '@/lib/clerk-auth';
 import { verifyRazorpaySignature } from '@/lib/razorpay';
 import { logSecurityEvent } from '@/lib/logger';
+import { sendOrderConfirmationEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -217,6 +218,21 @@ export async function POST(req: NextRequest) {
     let paymentStatus: 'Pending' | 'Paid' = 'Pending';
 
     if (razorpayOrderId && razorpayPaymentId) {
+      // Idempotency check: prevent duplicate orders from rapid clicks or retries (Bug #8)
+      const dbInstance = getDb();
+      const existing = await dbInstance
+        .prepare('SELECT * FROM orders WHERE razorpay_order_id = ? OR razorpay_payment_id = ?')
+        .bind(razorpayOrderId, razorpayPaymentId)
+        .first<Order>();
+
+      if (existing) {
+        return NextResponse.json({
+          success: true,
+          order: existing,
+          message: 'Order has already been recorded and verified',
+        });
+      }
+
       // If signature is provided, verify it strictly
       if (razorpaySignature) {
         const isSignatureValid = verifyRazorpaySignature(
@@ -260,6 +276,16 @@ export async function POST(req: NextRequest) {
       razorpay_order_id: razorpayOrderId,
       razorpay_payment_id: razorpayPaymentId,
       items: verifiedItems.map(it => ({ ...it, order_id: orderId })),
+    });
+
+    // Send order confirmation email asynchronously
+    sendOrderConfirmationEmail(customerEmail.trim().toLowerCase(), {
+      order_number: newOrder.order_number,
+      customer_name: newOrder.customer_name,
+      total_amount: newOrder.total_amount,
+      items: verifiedItems,
+    }).catch((emailErr) => {
+      console.warn('[Order Email Notification Warning]:', emailErr);
     });
 
     logSecurityEvent('AUTH_SUCCESS', 'Order successfully verified, priced, and stored', {

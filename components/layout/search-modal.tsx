@@ -20,7 +20,7 @@ interface Suggestion {
   imageUrl: string;
 }
 
-const TRENDING_TAGS = ['t-shirt', 'hoodie', 'oversized t-shirt', 'polo t-shirts', 'anime', 'sweatshirt'];
+const TRENDING_TAGS = ['T-Shirts', 'Oversized T-Shirts', 'Plain T-Shirts', 'Plain Oversized T-Shirts'];
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('');

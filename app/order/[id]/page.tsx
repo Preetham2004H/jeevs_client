@@ -41,6 +41,32 @@ export default function OrderTrackingPage({ params }: { params: { id: string } }
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+
+  const handleCancelOrder = async () => {
+    if (!order) return;
+    if (!window.confirm(`Are you sure you wish to cancel order #${order.order_number}? Your payment will be marked for refund.`)) {
+      return;
+    }
+
+    setCancelling(true);
+    try {
+      const res = await fetch(`/api/orders/${order.id}/cancel`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (data.success) {
+        success('Order Cancelled', 'Your order has been cancelled and refunded.');
+        setOrder(data.order);
+      } else {
+        error('Cancellation Error', data.message || 'Could not cancel order.');
+      }
+    } catch {
+      error('Error', 'Communication error with atelier server.');
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const fetchOrder = async () => {
     try {
@@ -163,16 +189,47 @@ export default function OrderTrackingPage({ params }: { params: { id: string } }
               </h2>
             </div>
 
-            {/* Status simulator test button */}
-            <button
-              onClick={handleAdvanceStatus}
-              disabled={advancingStatus || currentStepIndex >= STEPS.length - 1}
-              className="px-3 py-1.5 border border-zinc-400 hover:border-black text-zinc-800 text-xs uppercase tracking-wider font-semibold hover:bg-zinc-50 transition-colors flex items-center gap-1.5 self-start sm:self-auto disabled:opacity-40"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#8B6B38]" />
-              <span>Simulate Next Stage ({currentStepIndex + 1}/4)</span>
-            </button>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              {(order.status === 'Placed' || order.status === 'Processing') && (
+                <button
+                  onClick={handleCancelOrder}
+                  disabled={cancelling}
+                  className="px-3 py-1.5 border border-red-300 text-red-700 text-xs uppercase tracking-wider font-semibold hover:bg-red-50 transition-colors disabled:opacity-40"
+                >
+                  {cancelling ? 'Cancelling...' : 'Cancel Order'}
+                </button>
+              )}
+              {/* Status simulator test button */}
+              <button
+                onClick={handleAdvanceStatus}
+                disabled={advancingStatus || currentStepIndex >= STEPS.length - 1}
+                className="px-3 py-1.5 border border-zinc-400 hover:border-black text-zinc-800 text-xs uppercase tracking-wider font-semibold hover:bg-zinc-50 transition-colors flex items-center gap-1.5 disabled:opacity-40"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#8B6B38]" />
+                <span>Simulate Next Stage ({currentStepIndex + 1}/4)</span>
+              </button>
+            </div>
           </div>
+
+          {order.status === 'Cancelled' && (
+            <div className="p-4 bg-red-50 border border-red-200 text-red-900 text-xs flex items-center justify-between">
+              <div>
+                <strong className="block text-sm font-semibold mb-0.5">Order Cancelled</strong>
+                <span>This order was cancelled and payment status marked as refunded.</span>
+              </div>
+              <span className="font-mono text-xs uppercase tracking-wider text-red-700 font-bold">CANCELLED</span>
+            </div>
+          )}
+
+          {order.status === 'Refunded' && (
+            <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between">
+              <div>
+                <strong className="block text-sm font-semibold mb-0.5">Order Refunded</strong>
+                <span>The refund for this order has been processed by our finance desk.</span>
+              </div>
+              <span className="font-mono text-xs uppercase tracking-wider text-emerald-700 font-bold">REFUNDED</span>
+            </div>
+          )}
 
           {/* Stepper Visualization */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 relative">

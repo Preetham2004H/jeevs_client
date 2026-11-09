@@ -38,6 +38,7 @@ export {
   getOrdersByUserId,
   getAllOrdersAdmin,
   updateOrderStatus,
+  restoreOrderInventory,
 } from './orders';
 
 // 5. Users & Authentication
@@ -80,7 +81,15 @@ export { getAdminDashboardMetrics } from './metrics';
 export { saveAuthToken, verifyAuthToken } from './auth-tokens';
 
 // 11. Store & Shipping Settings
-export { getShippingSettings, updateShippingSettings, calculateShippingFee, DEFAULT_SHIPPING_SETTINGS } from './settings';
+export {
+  getShippingSettings,
+  updateShippingSettings,
+  calculateShippingFee,
+  DEFAULT_SHIPPING_SETTINGS,
+  getDealOfTheWeek,
+  updateDealOfTheWeek,
+  DEFAULT_DEAL_OF_THE_WEEK,
+} from './settings';
 export type { ShippingSettings } from './settings';
 
 // 12. Stitchclothes & Glozin Dynamic Elements

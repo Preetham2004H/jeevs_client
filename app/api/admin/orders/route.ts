@@ -6,7 +6,7 @@ import { OrderStatus } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  const auth = await verifyAdminSession();
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {
@@ -23,14 +23,26 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const auth = await verifyAdminSession();
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {
     const body = await req.json();
     const { orderId, status } = body;
 
-    const validStatuses: OrderStatus[] = ['Placed', 'Confirmed', 'Shipped', 'Delivered'];
+    const validStatuses: OrderStatus[] = [
+      'Placed',
+      'Processing',
+      'Packed',
+      'Confirmed',
+      'Shipped',
+      'Out for Delivery',
+      'Delivered',
+      'Cancelled',
+      'Return Requested',
+      'Returned',
+      'Refunded',
+    ];
     if (!orderId || !status || !validStatuses.includes(status as OrderStatus)) {
       return NextResponse.json(
         { success: false, message: `Invalid status or missing orderId` },

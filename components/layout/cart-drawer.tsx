@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Tag } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Tag, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -37,6 +37,19 @@ export function CartDrawer() {
   const { success, error } = useToast();
   const [couponCode, setCouponCode] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  // Lock body scroll when cart drawer is open on mobile
+  useEffect(() => {
+    if (isCartOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isCartOpen]);
 
   const isAuthenticated = isClerkSignedIn || status === 'authenticated';
 
@@ -57,14 +70,18 @@ export function CartDrawer() {
     if (!couponCode.trim()) return;
 
     setCouponLoading(true);
+    setCouponError(null);
     const res = await applyCoupon(couponCode.trim());
     setCouponLoading(false);
 
     if (res.success) {
       success('Privilege Applied', res.message);
       setCouponCode('');
+      setCouponError(null);
     } else {
-      error('Coupon Error', res.message);
+      const errMsg = res.message || 'This is a wrong coupon';
+      setCouponError(errMsg);
+      error('Wrong Coupon', errMsg);
     }
   };
 
@@ -83,19 +100,19 @@ export function CartDrawer() {
         onClick={() => setIsCartOpen(false)}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10 w-full sm:w-auto">
+        <div className="w-full sm:w-screen sm:max-w-md bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
           {/* Header */}
-          <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-[#FAF8F5]">
+          <div className="p-5 border-b border-[#ebebeb] flex items-center justify-between bg-white">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-[#0C1427]" />
-              <h2 className="font-serif text-lg font-medium text-zinc-900 tracking-wide">
-                Shopping Bag
+              <ShoppingBag className="w-5 h-5 text-[#111111]" />
+              <h2 className="font-sans text-base font-semibold text-[#111111] tracking-tight uppercase">
+                Shopping Bag ({itemCount})
               </h2>
             </div>
             <button
               onClick={() => setIsCartOpen(false)}
-              className="p-2 text-zinc-400 hover:text-zinc-700 transition-colors"
+              className="p-1.5 text-zinc-400 hover:text-black transition-colors rounded-full"
               aria-label="Close Shopping Bag"
             >
               <X className="w-5 h-5" />
@@ -103,23 +120,23 @@ export function CartDrawer() {
           </div>
 
           {/* Free Shipping Progress Indicator */}
-          <div className="p-4 bg-zinc-50 border-b border-zinc-200/80">
+          <div className="p-4 bg-[#f5f5f5] border-b border-[#ebebeb]">
             {isFreeShippingAlways ? (
               <p className="text-xs font-medium text-emerald-800 flex items-center gap-1.5 tracking-wide">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> Complimentary Express Delivery on all orders!
+                <ShieldCheck className="w-4 h-4 text-emerald-600" /> Free Express Shipping on all orders!
               </p>
             ) : amountNeededForFreeShipping > 0 ? (
-              <p className="text-xs text-zinc-700 tracking-wide font-sans">
-                Add <span className="font-semibold text-zinc-900">₹{amountNeededForFreeShipping.toLocaleString('en-IN')}</span> more to qualify for <span className="font-semibold text-[#8B6B38]">Complimentary Express Delivery</span>
+              <p className="text-xs text-[#444444] tracking-wide font-sans">
+                Add <span className="font-semibold text-[#111111]">Rs. {amountNeededForFreeShipping.toLocaleString('en-IN')}.00</span> more to qualify for <span className="font-semibold text-[#d0473e]">Free Shipping</span>
               </p>
             ) : (
               <p className="text-xs font-medium text-emerald-800 flex items-center gap-1.5 tracking-wide">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> You have unlocked Complimentary Express Delivery!
+                <ShieldCheck className="w-4 h-4 text-emerald-600" /> You have unlocked Free Express Shipping!
               </p>
             )}
-            <div className="w-full bg-zinc-200 h-1.5 mt-2 rounded-full overflow-hidden">
+            <div className="w-full bg-[#ebebeb] h-1.5 mt-2 rounded-full overflow-hidden">
               <div
-                className="bg-[#C5A880] h-full transition-all duration-500 rounded-full"
+                className="bg-[#d0473e] h-full transition-all duration-500 rounded-full"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -217,13 +234,20 @@ export function CartDrawer() {
 
           {/* Footer with Coupon & Checkout */}
           {items.length > 0 && (
-            <div className="p-5 border-t border-zinc-200 bg-[#FAF8F5] space-y-4">
+            <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] border-t border-zinc-200 bg-[#FAF8F5] space-y-4">
               {/* Coupon input */}
               {appliedCoupon ? (
                 <div className="flex items-center justify-between p-2.5 bg-emerald-50 border border-emerald-200 text-xs">
                   <div className="flex items-center gap-2 text-emerald-900 font-medium">
                     <Tag className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Coupon <strong>{appliedCoupon.code}</strong> applied (-₹{discountAmount.toLocaleString('en-IN')})</span>
+                    <div>
+                      <span>Coupon <strong>{appliedCoupon.code}</strong> applied (-₹{(discountAmount || 0).toLocaleString('en-IN')})</span>
+                      <p className="text-[10px] text-emerald-700">
+                        {appliedCoupon.discount_type === 'percent'
+                          ? `${appliedCoupon.discount_percent || 0}% off on cart (Min order: ₹${Number(appliedCoupon.min_order_value || 0).toLocaleString('en-IN')}${appliedCoupon.max_discount && Number(appliedCoupon.max_discount) > 0 ? ` • Max claimable: ₹${Number(appliedCoupon.max_discount).toLocaleString('en-IN')}` : ' • Max claimable: No limit'})`
+                          : `₹${Number(appliedCoupon.discount_amount || 0).toLocaleString('en-IN')} flat off (Min order: ₹${Number(appliedCoupon.min_order_value || 0).toLocaleString('en-IN')})`}
+                      </p>
+                    </div>
                   </div>
                   <button
                     onClick={removeCoupon}
@@ -233,24 +257,39 @@ export function CartDrawer() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Tag className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-3" />
-                    <input
-                      type="text"
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      placeholder="Enter Coupon (e.g. SHIP10)"
-                      className="w-full pl-8 pr-3 py-2 text-xs uppercase tracking-wider bg-white border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
-                    />
+                <form onSubmit={handleApplyCoupon} className="space-y-1.5">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Tag className={`w-3.5 h-3.5 absolute left-3 top-3 transition-colors ${couponError ? 'text-rose-500' : 'text-zinc-400'}`} />
+                      <input
+                        type="text"
+                        value={couponCode}
+                        onChange={(e) => {
+                          setCouponCode(e.target.value.toUpperCase());
+                          if (couponError) setCouponError(null);
+                        }}
+                        placeholder="Enter Coupon (e.g. SHIP10)"
+                        className={`w-full pl-8 pr-3 py-2 text-xs uppercase tracking-wider bg-white border transition-colors focus:outline-none ${
+                          couponError
+                            ? 'border-rose-500 focus:border-rose-600 bg-rose-50/20 text-rose-900'
+                            : 'border-zinc-300 focus:border-[#0C1427]'
+                        }`}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={couponLoading || !couponCode.trim()}
+                      className="px-4 py-2 bg-zinc-900 text-white text-xs uppercase tracking-widest font-medium hover:bg-black transition-colors disabled:opacity-50"
+                    >
+                      {couponLoading ? '...' : 'Apply'}
+                    </button>
                   </div>
-                  <button
-                    type="submit"
-                    disabled={couponLoading || !couponCode.trim()}
-                    className="px-4 py-2 bg-zinc-900 text-white text-xs uppercase tracking-widest font-medium hover:bg-black transition-colors disabled:opacity-50"
-                  >
-                    {couponLoading ? '...' : 'Apply'}
-                  </button>
+                  {couponError && (
+                    <div className="flex items-center gap-1.5 text-xs text-rose-600 font-medium px-1 pt-0.5 animate-in fade-in">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{couponError}</span>
+                    </div>
+                  )}
                 </form>
               )}
 
@@ -284,13 +323,13 @@ export function CartDrawer() {
                 <Link
                   href="/cart"
                   onClick={() => setIsCartOpen(false)}
-                  className="py-3 px-4 text-center border border-zinc-900 text-zinc-900 text-xs uppercase tracking-[0.15em] font-medium hover:bg-zinc-100 transition-colors"
+                  className="py-3 px-4 text-center border border-[#111111] text-[#111111] text-xs uppercase tracking-[0.15em] font-semibold hover:bg-zinc-100 transition-colors rounded-[8px]"
                 >
                   View Bag
                 </Link>
                 <button
                   onClick={handleCheckout}
-                  className="py-3 px-4 text-center bg-[#0C1427] text-[#C5A880] hover:text-white text-xs uppercase tracking-[0.15em] font-semibold hover:bg-[#1B2541] transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+                  className="py-3 px-4 text-center bg-[#111111] text-white hover:bg-[#d0473e] text-xs uppercase tracking-[0.15em] font-semibold transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer rounded-[8px]"
                 >
                   Checkout <ArrowRight className="w-3.5 h-3.5" />
                 </button>

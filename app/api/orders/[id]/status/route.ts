@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { updateOrderStatus, getOrderById } from '@/lib/db';
 import { OrderStatus } from '@/lib/types';
+import { verifyAdminSession } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,11 +10,29 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
+    // Admin Authorization Guard
+    const auth = await verifyAdminSession(req);
+    if (!auth.authorized) {
+      return auth.response;
+    }
+
     const { id } = params;
     const body = await req.json();
     const { status } = body;
 
-    const validStatuses: OrderStatus[] = ['Placed', 'Confirmed', 'Shipped', 'Delivered'];
+    const validStatuses: OrderStatus[] = [
+      'Placed',
+      'Processing',
+      'Packed',
+      'Confirmed',
+      'Shipped',
+      'Out for Delivery',
+      'Delivered',
+      'Cancelled',
+      'Return Requested',
+      'Returned',
+      'Refunded',
+    ];
     if (!status || !validStatuses.includes(status as OrderStatus)) {
       return NextResponse.json(
         { success: false, message: `Status must be one of: ${validStatuses.join(', ')}` },

@@ -89,7 +89,7 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-white border border-zinc-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:flex-row">
+      <div className="relative w-full max-w-4xl bg-white rounded-[10px] border border-[#ebebeb] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:flex-row">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -147,12 +147,12 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-bold text-[#0E0E0E]">
-                ₹{product.price.toLocaleString('en-IN')}
+              <span className="text-2xl font-bold text-[#d0473e]">
+                Rs. {product.price.toLocaleString('en-IN')}.00
               </span>
               {product.compare_at_price && product.compare_at_price > product.price && (
                 <span className="text-sm text-zinc-400 line-through">
-                  ₹{product.compare_at_price.toLocaleString('en-IN')}
+                  Rs. {product.compare_at_price.toLocaleString('en-IN')}.00
                 </span>
               )}
             </div>

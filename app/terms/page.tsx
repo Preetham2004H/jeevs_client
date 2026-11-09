@@ -70,7 +70,7 @@ export default function TermsPage() {
               All prices displayed on the store are denominated in <strong>Indian Rupees (INR / ₹)</strong> and are inclusive of all applicable Goods and Services Tax (GST), unless expressly stated otherwise at checkout.
             </p>
             <p>
-              We reserve the right to modify prices for limited-edition drops or promotional campaigns at any time without prior notice. In the event a product is erroneously listed with an incorrect price due to typographical error, we reserve the right to cancel any orders placed for that item and provide an immediate full refund.
+              We reserve the right to modify prices for limited-edition drops or promotional campaigns at any time without prior notice. In the event a product is erroneously listed with an incorrect price due to typographical error, we reserve the right to cancel any orders placed for that item and provide an immediate reversal of payment.
             </p>
           </div>
         </section>

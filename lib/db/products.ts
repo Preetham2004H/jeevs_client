@@ -273,6 +273,23 @@ export async function saveProductAdmin(
   productData: Product,
   variants: ProductVariant[]
 ): Promise<Product> {
+  // Ensure category exists to satisfy foreign key constraints
+  if (productData.category_id) {
+    try {
+      const catExists = await db.prepare('SELECT id FROM categories WHERE id = ?').bind(productData.category_id).first();
+      if (!catExists) {
+        const catName = productData.category_id.replace(/^cat_/, '').replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+        await db.prepare('INSERT OR IGNORE INTO categories (id, name, slug) VALUES (?, ?, ?)').bind(
+          productData.category_id,
+          catName,
+          productData.category_id.replace(/^cat_/, '')
+        ).run();
+      }
+    } catch (e) {
+      console.warn('[saveProductAdmin category ensure warning]:', e);
+    }
+  }
+
   await db
     .prepare(
       `INSERT OR REPLACE INTO products (
@@ -285,12 +302,12 @@ export async function saveProductAdmin(
       productData.title,
       productData.slug,
       productData.tagline || '',
-      productData.description,
-      productData.fabric_details,
-      productData.care_instructions,
-      productData.fit,
-      productData.price,
-      productData.compare_at_price || null,
+      productData.description || '',
+      productData.fabric_details || null,
+      productData.care_instructions || null,
+      productData.fit || 'Regular Fit',
+      Number(productData.price),
+      productData.compare_at_price ? Number(productData.compare_at_price) : null,
       productData.category_id,
       productData.is_featured ? 1 : 0,
       productData.is_new ? 1 : 0,
@@ -303,6 +320,7 @@ export async function saveProductAdmin(
   if (variants && variants.length > 0) {
     await db.prepare('DELETE FROM product_variants WHERE product_id = ?').bind(productData.id).run();
     for (const v of variants) {
+      const fallbackSku = `AV-${(productData.slug || 'ITEM').toUpperCase().substring(0, 4)}-${(v.color_name || 'STD').substring(0, 3).toUpperCase()}-${v.size || 'M'}-${Math.floor(100 + Math.random() * 900)}`;
       await db
         .prepare(
           `INSERT INTO product_variants (
@@ -312,12 +330,12 @@ export async function saveProductAdmin(
         .bind(
           v.id || `var_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
           productData.id,
-          v.color_name,
-          v.color_hex,
-          v.size,
-          v.stock,
-          v.sku,
-          v.image_url,
+          v.color_name || 'Standard',
+          v.color_hex || '#000000',
+          v.size || 'M',
+          Number(v.stock ?? 10),
+          v.sku || fallbackSku,
+          v.image_url || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=900&auto=format&fit=crop',
           v.secondary_image_url || null
         )
         .run();

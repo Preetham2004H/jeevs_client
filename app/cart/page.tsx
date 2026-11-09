@@ -17,6 +17,7 @@ import {
   Truck,
   RotateCcw,
   MessageCircle,
+  AlertCircle,
 } from 'lucide-react';
 import { useCart } from '@/context/cart-context';
 import { useToast } from '@/context/toast-context';
@@ -47,6 +48,7 @@ export default function CartPage() {
   const { success, error } = useToast();
   const [couponCode, setCouponCode] = useState('');
   const [loadingCoupon, setLoadingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const isAuthenticated = isClerkSignedIn || status === 'authenticated';
 
@@ -64,14 +66,18 @@ export default function CartPage() {
     if (!couponCode.trim()) return;
 
     setLoadingCoupon(true);
+    setCouponError(null);
     const res = await applyCoupon(couponCode.trim());
     setLoadingCoupon(false);
 
     if (res.success) {
       success('Privilege Applied', res.message);
       setCouponCode('');
+      setCouponError(null);
     } else {
-      error('Coupon Error', res.message);
+      const errMsg = res.message || 'This is a wrong coupon';
+      setCouponError(errMsg);
+      error('Wrong Coupon', errMsg);
     }
   };
 
@@ -243,8 +249,8 @@ export default function CartPage() {
                       <p className="font-semibold font-mono">{appliedCoupon.code}</p>
                       <p className="text-[11px] text-emerald-700">
                         {appliedCoupon.discount_type === 'percent'
-                          ? `${appliedCoupon.discount_percent}% Off Applied`
-                          : `₹${appliedCoupon.discount_amount} Flat Savings`}
+                          ? `${appliedCoupon.discount_percent || 0}% off on cart (Min order: ₹${Number(appliedCoupon.min_order_value || 0).toLocaleString('en-IN')}${appliedCoupon.max_discount && Number(appliedCoupon.max_discount) > 0 ? ` • Max claimable: ₹${Number(appliedCoupon.max_discount).toLocaleString('en-IN')}` : ' • Max claimable: No limit'})`
+                          : `₹${Number(appliedCoupon.discount_amount || 0).toLocaleString('en-IN')} flat savings (Min order: ₹${Number(appliedCoupon.min_order_value || 0).toLocaleString('en-IN')})`}
                       </p>
                     </div>
                   </div>
@@ -261,9 +267,16 @@ export default function CartPage() {
                     <input
                       type="text"
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value.toUpperCase());
+                        if (couponError) setCouponError(null);
+                      }}
                       placeholder="e.g. AV10 or LUXE500"
-                      className="flex-1 px-3 py-2 text-xs font-mono uppercase bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
+                      className={`flex-1 px-3 py-2 text-xs font-mono uppercase bg-zinc-50 border transition-colors focus:outline-none ${
+                        couponError
+                          ? 'border-rose-500 focus:border-rose-600 bg-rose-50/20 text-rose-900'
+                          : 'border-zinc-300 focus:border-[#0C1427]'
+                      }`}
                     />
                     <button
                       type="submit"
@@ -273,9 +286,16 @@ export default function CartPage() {
                       {loadingCoupon ? '...' : 'Apply'}
                     </button>
                   </div>
-                  <p className="text-[10px] text-zinc-400">
-                    Try <strong>AV10</strong> for 10% savings or <strong>LUXE500</strong> for orders &gt; ₹2,499
-                  </p>
+                  {couponError ? (
+                    <div className="flex items-center gap-1.5 text-xs text-rose-600 font-medium px-1 animate-in fade-in">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{couponError}</span>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] text-zinc-400">
+                      Try <strong>AV10</strong> for 10% savings or <strong>LUXE500</strong> for orders &gt; ₹2,499
+                    </p>
+                  )}
                 </form>
               )}
             </div>

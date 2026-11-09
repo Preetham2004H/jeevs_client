@@ -330,7 +330,7 @@ function LoginContent() {
 
           if (completeSignUp.status === 'complete' && setSignUpActive) {
             await setSignUpActive({ session: completeSignUp.createdSessionId });
-            success('Account Verified', 'Welcome to the Shipfold circle. Directing you to your destination...');
+            success('Account Verified', 'Welcome to AVIVEKY. Directing you to your destination...');
             fetch('/api/auth/sync', { method: 'POST' }).catch(() => {});
             navigateToDestination(callbackUrl);
             return;
@@ -358,7 +358,7 @@ function LoginContent() {
       const data = await res.json();
 
       if (data.success) {
-        success('Account Verified', 'Welcome to the Shipfold circle. Directing you to your destination...');
+        success('Account Verified', 'Welcome to AVIVEKY. Directing you to your destination...');
         await signIn('credentials', {
           redirect: false,
           email: email.trim(),
@@ -667,7 +667,7 @@ function LoginContent() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="patron@shipfold.com"
+                    placeholder="patron@aviveky.com"
                     className="w-full pl-9 pr-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
                   />
                 </div>
@@ -783,7 +783,7 @@ function LoginContent() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="patron@shipfold.com"
+                    placeholder="patron@aviveky.com"
                     className="w-full pl-9 pr-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
                   />
                 </div>
@@ -964,7 +964,7 @@ function LoginContent() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="patron@shipfold.com"
+                        placeholder="patron@aviveky.com"
                         className="w-full pl-9 pr-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-[#0C1427]"
                       />
                     </div>

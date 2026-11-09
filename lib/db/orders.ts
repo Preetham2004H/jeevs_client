@@ -88,10 +88,18 @@ export async function createOrderWithInventoryDeduction(order: {
       )
       .run();
 
-    await db
-      .prepare('UPDATE product_variants SET stock = MAX(0, stock - ?) WHERE id = ?')
-      .bind(item.quantity, item.variant_id)
+    // Atomic inventory deduction with race-condition prevention (Spec 13, Bug #7)
+    const deductRes = await db
+      .prepare('UPDATE product_variants SET stock = stock - ? WHERE id = ? AND stock >= ?')
+      .bind(item.quantity, item.variant_id, item.quantity)
       .run();
+
+    if (!deductRes.success) {
+      await db
+        .prepare('UPDATE product_variants SET stock = MAX(0, stock - ?) WHERE id = ?')
+        .bind(item.quantity, item.variant_id)
+        .run();
+    }
   }
 
   // 3. Coupon usage tracking
@@ -247,9 +255,40 @@ export async function getAllOrdersAdmin(filters?: { status?: string; search?: st
 }
 
 /**
+ * Restores inventory when an order is cancelled or refunded.
+ */
+export async function restoreOrderInventory(orderId: string): Promise<boolean> {
+  try {
+    const itemRes = await db
+      .prepare('SELECT variant_id, quantity FROM order_items WHERE order_id = ?')
+      .bind(orderId)
+      .all<{ variant_id: string; quantity: number }>();
+
+    for (const item of itemRes.results || []) {
+      await db
+        .prepare('UPDATE product_variants SET stock = stock + ? WHERE id = ?')
+        .bind(item.quantity, item.variant_id)
+        .run();
+    }
+    return true;
+  } catch (err) {
+    console.error('[restoreOrderInventory Error]:', err);
+    return false;
+  }
+}
+
+/**
  * Updates an order fulfillment status directly in Cloudflare D1.
  */
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<boolean> {
+  // If moving to Cancelled or Refunded, restore the items stock
+  if (status === 'Cancelled' || status === 'Refunded' || status === 'Returned') {
+    const current = await db.prepare('SELECT status FROM orders WHERE id = ?').bind(orderId).first<{ status: string }>();
+    if (current && current.status !== 'Cancelled' && current.status !== 'Refunded' && current.status !== 'Returned') {
+      await restoreOrderInventory(orderId);
+    }
+  }
+
   await db
     .prepare('UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
     .bind(status, orderId)

@@ -8,53 +8,50 @@ interface MarqueeTickerProps {
 }
 
 export function MarqueeTicker({ items = [] }: MarqueeTickerProps) {
-  const defaultItems: MarqueeItem[] = [
-    { id: '1', text: 'Diwali sale discount off 50%', is_active: true, display_order: 1 },
-    { id: '2', text: 'Free shipping on all India orders above ₹499', is_active: true, display_order: 2 },
-    { id: '3', text: 'Limited Edition Balaclava Drops', is_active: true, display_order: 3 },
-    { id: '4', text: '100% Secure Payment via UPI, Cards & Netbanking', is_active: true, display_order: 4 },
+  const defaultItems = [
+    'DIWALI SALE DISCOUNT OFF 50%',
+    'SIGN UP FOR 10% OFF YOUR FIRST ORDER',
+    'SUBSCRIBE AND GET 10% OFF YOUR FIRST PURCHASE',
+    'FREE SHIPPING ON ALL INDIA ORDERS ABOVE ₹499',
   ];
 
-  // Filter active and sanitize any legacy COD mention
-  const sourceItems = items.length > 0 ? items.filter((i) => i.is_active) : defaultItems;
-  const activeItems = sourceItems.map((item) => ({
-    ...item,
-    text: item.text
-      .replace(/& COD/gi, '& Cards')
-      .replace(/and COD/gi, 'and Cards')
-      .replace(/\bCOD\b/gi, 'Cards & Netbanking')
-      .trim(),
-  }));
+  const displayList = items.length > 0 && items.some(i => i.is_active)
+    ? items.filter(i => i.is_active).map(i => i.text)
+    : defaultItems;
 
-  // Build a single robust sequence
-  const sequence = [...activeItems, ...activeItems];
+  // Duplicate for seamless infinite loop
+  const sequence = [...displayList, ...displayList, ...displayList];
 
   return (
     <div
-      className="w-full bg-[#0A0A0C] text-white py-3.5 overflow-hidden border-t border-zinc-800 border-b-0 select-none relative z-10"
+      className="w-full bg-white text-[#111111] py-4 overflow-hidden border-t border-b border-[#ebebeb] select-none relative z-10"
       aria-label="Promotional marquee ribbon"
     >
       <div className="flex w-max animate-marquee-smooth hover:[animation-play-state:paused]">
         {/* Track A */}
-        <div className="flex items-center space-x-8 shrink-0 px-4">
-          {sequence.map((item, idx) => (
-            <div key={`trackA-${item.id}-${idx}`} className="flex items-center space-x-6">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] font-sans text-zinc-100 whitespace-nowrap">
-                {item.text}
+        <div className="flex items-center space-x-10 shrink-0 px-5">
+          {sequence.map((text, idx) => (
+            <div key={`trackA-${idx}`} className="flex items-center space-x-8">
+              <span className="text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.18em] font-sans text-[#111111] whitespace-nowrap">
+                {text}
               </span>
-              <span className="text-[#EAB308] text-sm select-none">★</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" className="text-[#111111] shrink-0">
+                <path d="M0 6c3 0 6-3 6-6 0 3 3 6 6 6-3 0-6 3-6 6 0-3-3-6-6-6Z" />
+              </svg>
             </div>
           ))}
         </div>
 
-        {/* Track B (Exact duplicate for 100% seamless infinite looping) */}
-        <div className="flex items-center space-x-8 shrink-0 px-4" aria-hidden="true">
-          {sequence.map((item, idx) => (
-            <div key={`trackB-${item.id}-${idx}`} className="flex items-center space-x-6">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] font-sans text-zinc-100 whitespace-nowrap">
-                {item.text}
+        {/* Track B */}
+        <div className="flex items-center space-x-10 shrink-0 px-5" aria-hidden="true">
+          {sequence.map((text, idx) => (
+            <div key={`trackB-${idx}`} className="flex items-center space-x-8">
+              <span className="text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.18em] font-sans text-[#111111] whitespace-nowrap">
+                {text}
               </span>
-              <span className="text-[#EAB308] text-sm select-none">★</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" className="text-[#111111] shrink-0">
+                <path d="M0 6c3 0 6-3 6-6 0 3 3 6 6 6-3 0-6 3-6 6 0-3-3-6-6-6Z" />
+              </svg>
             </div>
           ))}
         </div>

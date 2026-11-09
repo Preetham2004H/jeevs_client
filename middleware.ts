@@ -25,6 +25,16 @@ export default clerkMiddleware((auth, req) => {
     }
   }
 
+  // Edge protection for Nirvigna Studio admin suite (excluding login)
+  if (pathname.startsWith('/nirvignastudio') && pathname !== '/nirvignastudio/login') {
+    const { userId } = auth();
+    if (!userId && !hasFallbackToken) {
+      const loginUrl = new URL('/nirvignastudio/login', req.url);
+      loginUrl.searchParams.set('callbackUrl', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   const response = NextResponse.next();
 
   // Additional defense-in-depth headers

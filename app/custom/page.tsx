@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Phone,
   MessageCircle,
   Sparkles,
   CheckCircle2,
@@ -203,17 +202,17 @@ export default function CustomTShirtPage() {
   const handleEnquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerPhone.trim()) {
-      error('Please provide a valid phone or WhatsApp number');
+      error('Please provide a valid WhatsApp number');
       return;
     }
-    success(`Thank you ${customerName || 'Patron'}. Our Master Tailor will reach you at ${customerPhone} within 2 business hours.`);
+    success(`Thank you ${customerName || 'Patron'}. Our Atelier will connect with you on WhatsApp at ${customerPhone}.`);
     // Also trigger WhatsApp for instant response
     handleOrderWhatsApp();
   };
 
   const handleCustomRequestWhatsApp = () => {
     if (!reqCustomerPhone.trim()) {
-      error('Please provide a phone or WhatsApp number');
+      error('Please provide your WhatsApp number');
       return;
     }
     let message = '*AVIVEKY - NEW CUSTOM STREETWEAR / PRODUCT REQUEST*\n' +
@@ -266,27 +265,19 @@ export default function CustomTShirtPage() {
           </h1>
 
           <p className="text-xs sm:text-sm text-zinc-300 font-light max-w-2xl mx-auto leading-relaxed mb-8 tracking-wide">
-            From single-piece private monograms in metallic Madeira needlework to executive corporate collections in 280 GSM heavyweight French jersey. Direct atelier consultations via WhatsApp and phone.
+            From single-piece private monograms in metallic Madeira needlework to executive corporate collections in 280 GSM heavyweight French jersey. Direct atelier consultations exclusively via WhatsApp.
           </p>
 
-          {/* Contact Strip Bar */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
+          {/* Contact Strip Bar - WhatsApp Exclusive */}
+          <div className="flex items-center justify-center pt-2">
             <a
-              href="tel:+918310274918"
-              className="flex items-center gap-2.5 px-6 py-3.5 bg-white text-[#0C1427] hover:bg-[#C5A880] hover:text-white text-xs uppercase tracking-[0.2em] font-semibold transition-all shadow-xl"
-            >
-              <Phone className="w-4 h-4" />
-              <span>Call Atelier: +91 8310274918</span>
-            </a>
-
-            <a
-              href="https://wa.me/918310274918?text=Hello%20Shipfold%2C%20I%20would%20like%20to%20inquire%20about%20custom%20T-shirt%20embroidery%20and%20orders."
+              href="https://wa.me/918310274918?text=Hello%20AVIVEKY%2C%20I%20would%20like%20to%20inquire%20about%20bulk%20and%20custom%20orders."
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2.5 px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs uppercase tracking-[0.2em] font-semibold transition-all shadow-xl"
+              className="flex items-center gap-2.5 px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase tracking-[0.2em] font-semibold transition-all shadow-xl rounded-full"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp Direct: 8310274918</span>
+              <span>Contact via WhatsApp: +91 8310274918</span>
             </a>
           </div>
 
@@ -537,7 +528,7 @@ export default function CustomTShirtPage() {
                 </div>
                 <div>
                   <label className="block text-xs uppercase font-bold tracking-widest text-[#0C1427] mb-1">
-                    Phone or WhatsApp Number *
+                    WhatsApp Number *
                   </label>
                   <input
                     type="tel"
@@ -617,48 +608,41 @@ export default function CustomTShirtPage() {
                 <button
                   type="button"
                   onClick={handleOrderWhatsApp}
-                  className="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2.5 transition-all shadow-lg"
+                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2.5 transition-all shadow-lg rounded-full"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Order on WhatsApp (8310274918)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleEnquirySubmit}
-                  className="w-full py-3 bg-[#0C1427] hover:bg-[#1E293B] text-[#C5A880] text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-all"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Request Atelier Callback</span>
+                  <span>Order on WhatsApp (+91 8310274918)</span>
                 </button>
               </div>
 
               <div className="p-3 bg-zinc-50 border border-zinc-200 text-zinc-600 text-[11px] leading-relaxed flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  Our Master Tailor reviews every digital mock-up proof with you via WhatsApp before cutting and embroidery begins.
+                  All bulk orders, mockups, and proofs are confirmed exclusively through WhatsApp before production begins.
                 </span>
               </div>
             </div>
 
-            {/* Direct Telephone Contact Card */}
-            <div className="bg-[#0C1427] text-white p-6 border border-white/10 space-y-3">
-              <div className="flex items-center gap-2 text-[#C5A880]">
-                <Phone className="w-4 h-4" />
-                <span className="text-[10px] uppercase font-bold tracking-[0.25em]">Direct Atelier Line</span>
+            {/* Direct WhatsApp Concierge Card */}
+            <div className="bg-[#111111] text-white p-6 rounded-[10px] border border-white/10 space-y-3">
+              <div className="flex items-center gap-2 text-emerald-400">
+                <MessageCircle className="w-4 h-4" />
+                <span className="text-[10px] uppercase font-bold tracking-[0.25em]">Exclusive WhatsApp Channel</span>
               </div>
-              <p className="font-serif text-2xl text-white font-normal">
-                {CONCIERGE_PHONE_DISPLAY}
+              <p className="font-sans text-xl text-white font-semibold">
+                +91 8310274918
               </p>
               <p className="text-xs text-zinc-400 font-light leading-relaxed">
-                Prefer speaking with our bespoke garment technologist directly? Call now for immediate quotations, fabric swatches, or corporate volume inquiries.
+                For custom manufacturing, corporate bulk pricing, and fabric specifications, our bespoke team assists you exclusively on WhatsApp.
               </p>
               <div className="pt-2">
                 <a
-                  href={`tel:+${CONCIERGE_PHONE_RAW}`}
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#C5A880] hover:text-white font-semibold luxury-underline-gold"
+                  href="https://wa.me/918310274918?text=Hello%20AVIVEKY%2C%20I%20would%20like%20to%20discuss%20a%20bulk%20order."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-emerald-400 hover:text-white font-semibold"
                 >
-                  <span>Tap to Call +91 8310274918</span>
+                  <span>Chat on WhatsApp</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -822,7 +806,7 @@ export default function CustomTShirtPage() {
 
               <div>
                 <label className="block text-xs uppercase font-bold tracking-widest text-[#0C1427] mb-1">
-                  Phone or WhatsApp Number *
+                  WhatsApp Number *
                 </label>
                 <input
                   type="tel"
@@ -842,183 +826,19 @@ export default function CustomTShirtPage() {
                 className="w-full py-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2.5 transition-all shadow-xl"
               >
                 <MessageCircle className="w-5 h-5" />
-                <span>Send Request to WhatsApp (8310274918)</span>
+                <span>Send Bulk Request via WhatsApp</span>
               </button>
 
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-zinc-50 border border-zinc-200 text-xs">
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-[#0C1427]" />
-                  <span className="text-zinc-600">Need instant atelier consultation?</span>
-                </div>
-                <a
-                  href="tel:+918310274918"
-                  className="font-bold text-black hover:text-zinc-600 transition-colors luxury-link"
-                >
-                  <span>Call Master Tailor: +91 8310274918</span>
-                </a>
+              <div className="flex items-center justify-center p-3 bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 rounded-[8px]">
+                <span className="font-medium text-center">
+                  💬 Bulk &amp; bespoke inquiries are handled exclusively via WhatsApp (+91 8310274918)
+                </span>
               </div>
             </div>
           </div>
         )}
       </section>
 
-      {/* 3. Bespoke Craftsmanship Showcase Lookbook */}
-      <section className="bg-[#0C1427] text-white py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#C5A880]">
-              The Craftsmanship
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-white mt-1 mb-3">
-              Precision Needling &amp; Master Finishes
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed">
-              Every custom order is treated as a piece of haute confection. We use identical materials, pre-shrunk bio-washes, and luxury single-needle hems found in our ready-to-wear archive.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="space-y-4 group">
-              <div className="relative h-72 w-full overflow-hidden bg-zinc-900 border border-white/10">
-                <img
-                  src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=800&auto=format&fit=crop"
-                  alt="Fine embroidery"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <h3 className="font-serif text-lg text-white">Metallic &amp; Silk Embroidery</h3>
-              <p className="text-xs text-zinc-400 font-light leading-relaxed">
-                40,000-stitch high-density needlework using German Madeira threads that never fray or tarnish during laundering.
-              </p>
-            </div>
-
-            <div className="space-y-4 group">
-              <div className="relative h-72 w-full overflow-hidden bg-zinc-900 border border-white/10">
-                <img
-                  src="https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=800&auto=format&fit=crop"
-                  alt="High-density silkscreen"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <h3 className="font-serif text-lg text-white">Archival Japanese Pigment Print</h3>
-              <p className="text-xs text-zinc-400 font-light leading-relaxed">
-                Permeates deep into the cotton fibers for a silky, zero-hand touch that remains ultra-breathable even on large graphics.
-              </p>
-            </div>
-
-            <div className="space-y-4 group">
-              <div className="relative h-72 w-full overflow-hidden bg-zinc-900 border border-white/10">
-                <img
-                  src="https://images.unsplash.com/photo-1562157873-818bc0726f68?q=80&w=800&auto=format&fit=crop"
-                  alt="Executive Packaging"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <h3 className="font-serif text-lg text-white">White-Glove Presentation</h3>
-              <p className="text-xs text-zinc-400 font-light leading-relaxed">
-                Each bespoke garment is individually pressed, wrapped in acid-free tissue paper, and packaged in our signature ribboned rigid presentation box.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Four-Stage Bespoke Process */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#C5A880]">
-            The Journey
-          </span>
-          <h2 className="font-serif text-3xl text-[#0C1427] mt-1">
-            How Your Custom Order Unfolds
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            {
-              step: '01',
-              title: 'Design Consultation',
-              desc: 'Share your artwork, monogram initials, or company logo with our concierge on WhatsApp (8310274918).',
-            },
-            {
-              step: '02',
-              title: 'Digital Proof in 24h',
-              desc: 'Our graphic atelier prepares exact 3D render mockups showcasing scale, Pantone color matching, and placement.',
-            },
-            {
-              step: '03',
-              title: 'Precision Crafting',
-              desc: 'Garments are cut, embroidered, printed, and quality inspected with meticulous attention to stitch tolerance.',
-            },
-            {
-              step: '04',
-              title: 'White-Glove Dispatch',
-              desc: 'Dispatched via premium express air courier with real-time airway bill tracking sent directly to your phone.',
-            },
-          ].map((item) => (
-            <div key={item.step} className="p-6 bg-white border border-zinc-200 relative group hover:border-[#C5A880] transition-colors">
-              <span className="font-serif text-4xl text-zinc-200 group-hover:text-[#C5A880] transition-colors block font-light mb-4">
-                {item.step}
-              </span>
-              <h4 className="font-serif text-lg text-[#0C1427] font-medium mb-2">{item.title}</h4>
-              <p className="text-xs text-zinc-500 font-light leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Custom Orders FAQ */}
-      <section className="bg-zinc-50 border-t border-zinc-200 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="text-center space-y-1">
-            <span className="text-[10px] uppercase font-bold tracking-[0.3em] text-[#C5A880]">
-              Atelier Guidance
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl text-[#0C1427]">
-              Frequently Asked Questions
-            </h2>
-          </div>
-
-          <div className="divide-y divide-zinc-200 bg-white border border-zinc-200 p-6 sm:p-8 space-y-6">
-            <div className="pt-2 space-y-1.5">
-              <h4 className="font-serif text-base text-[#0C1427] font-medium">
-                What is the minimum order quantity for custom T-shirts?
-              </h4>
-              <p className="text-xs text-zinc-600 font-light leading-relaxed">
-                We accept single-piece personal bespoke commissions (1 T-shirt) for monogram embroidery and digital printing. For corporate screen prints and custom-woven label runs, volume pricing begins at 10 pieces.
-              </p>
-            </div>
-
-            <div className="pt-6 space-y-1.5">
-              <h4 className="font-serif text-base text-[#0C1427] font-medium">
-                How quickly can my custom order be delivered?
-              </h4>
-              <p className="text-xs text-zinc-600 font-light leading-relaxed">
-                Sample orders and small runs (1-20 pieces) are tailored and dispatched within 3 to 5 business days. Express rush production is available upon request through our hotline at +91 8310274918.
-              </p>
-            </div>
-
-            <div className="pt-6 space-y-1.5">
-              <h4 className="font-serif text-base text-[#0C1427] font-medium">
-                What file formats should I send for my logo or design?
-              </h4>
-              <p className="text-xs text-zinc-600 font-light leading-relaxed">
-                We welcome vector files (AI, EPS, SVG, or high-res PDF). If you only have a JPG/PNG or a sketch idea, our studio designers will vectorize and optimize your artwork at zero additional fee.
-              </p>
-            </div>
-
-            <div className="pt-6 space-y-1.5">
-              <h4 className="font-serif text-base text-[#0C1427] font-medium">
-                Can I order physical fabric swatches or a blank sample first?
-              </h4>
-              <p className="text-xs text-zinc-600 font-light leading-relaxed">
-                Yes! We can dispatch a curated fabric swatch book and blank sample sizing kit to your office or residence anywhere in India. Reach out on WhatsApp at 8310274918 to coordinate.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

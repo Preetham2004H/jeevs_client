@@ -5,8 +5,8 @@ import { Product, ProductVariant } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const auth = await verifyAdminSession();
+export async function GET(req: NextRequest) {
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {
@@ -19,7 +19,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await verifyAdminSession();
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {

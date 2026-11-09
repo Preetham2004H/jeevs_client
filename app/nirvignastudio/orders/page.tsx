@@ -87,6 +87,18 @@ export default function AdminOrdersPage() {
           color: 'bg-zinc-100 text-zinc-900 border-zinc-300',
           icon: Clock,
         };
+      case 'Processing':
+        return {
+          label: 'Processing',
+          color: 'bg-amber-50 text-amber-900 border-amber-300',
+          icon: Clock,
+        };
+      case 'Packed':
+        return {
+          label: 'Packed',
+          color: 'bg-blue-50 text-blue-900 border-blue-300',
+          icon: CheckCircle,
+        };
       case 'Confirmed':
         return {
           label: 'Confirmed',
@@ -99,11 +111,41 @@ export default function AdminOrdersPage() {
           color: 'bg-zinc-900 text-white border-black',
           icon: Truck,
         };
+      case 'Out for Delivery':
+        return {
+          label: 'Out for Delivery',
+          color: 'bg-indigo-900 text-white border-indigo-900',
+          icon: Truck,
+        };
       case 'Delivered':
         return {
           label: 'Delivered',
           color: 'bg-black text-white border-black',
           icon: PackageCheck,
+        };
+      case 'Cancelled':
+        return {
+          label: 'Cancelled',
+          color: 'bg-red-50 text-red-800 border-red-300',
+          icon: X,
+        };
+      case 'Return Requested':
+        return {
+          label: 'Return Requested',
+          color: 'bg-orange-50 text-orange-900 border-orange-300',
+          icon: Clock,
+        };
+      case 'Returned':
+        return {
+          label: 'Returned',
+          color: 'bg-zinc-200 text-zinc-800 border-zinc-400',
+          icon: PackageCheck,
+        };
+      case 'Refunded':
+        return {
+          label: 'Refunded',
+          color: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+          icon: CheckCircle,
         };
       default:
         return {
@@ -157,9 +199,16 @@ export default function AdminOrdersPage() {
         >
           <option value="all">All Delivery States</option>
           <option value="Placed">Placed</option>
+          <option value="Processing">Processing</option>
+          <option value="Packed">Packed</option>
           <option value="Confirmed">Confirmed</option>
           <option value="Shipped">Shipped</option>
+          <option value="Out for Delivery">Out for Delivery</option>
           <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Return Requested">Return Requested</option>
+          <option value="Returned">Returned</option>
+          <option value="Refunded">Refunded</option>
         </select>
       </div>
 
@@ -255,9 +304,16 @@ export default function AdminOrdersPage() {
                             className="text-xs bg-white border border-zinc-300 py-1 px-1.5 focus:outline-none focus:border-black"
                           >
                             <option value="Placed">Placed</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Packed">Packed</option>
                             <option value="Confirmed">Confirmed</option>
                             <option value="Shipped">Shipped</option>
+                            <option value="Out for Delivery">Out for Delivery</option>
                             <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Return Requested">Return Requested</option>
+                            <option value="Returned">Returned</option>
+                            <option value="Refunded">Refunded</option>
                           </select>
                         </div>
                       </td>
@@ -406,9 +462,16 @@ export default function AdminOrdersPage() {
                   className="text-xs bg-white border border-zinc-300 py-1.5 px-2 focus:outline-none focus:border-black"
                 >
                   <option value="Placed">Placed</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Packed">Packed</option>
                   <option value="Confirmed">Confirmed</option>
                   <option value="Shipped">Shipped</option>
+                  <option value="Out for Delivery">Out for Delivery</option>
                   <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Return Requested">Return Requested</option>
+                  <option value="Returned">Returned</option>
+                  <option value="Refunded">Refunded</option>
                 </select>
               </div>
             </div>

@@ -8,7 +8,7 @@ import { useUser, useClerk } from '@clerk/nextjs';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {
   LayoutDashboard,
-  Shirt,
+  Flame,
   ShoppingBag,
   Tag,
   Boxes,
@@ -27,7 +27,7 @@ import {
 const ADMIN_NAV = [
   { label: 'Dashboard', href: '/nirvignastudio', icon: LayoutDashboard },
   { label: 'Hero Slides', href: '/nirvignastudio/hero-slides', icon: Sliders },
-  { label: 'Interactive Rack', href: '/nirvignastudio/clothing-rack', icon: Shirt },
+  { label: 'Deal of the Week', href: '/nirvignastudio/deal-of-the-week', icon: Flame },
   { label: 'Announcements', href: '/nirvignastudio/announcements', icon: Megaphone },
   { label: 'Marquee Ribbons', href: '/nirvignastudio/marquee', icon: Repeat },
   { label: 'Social Proof Alerts', href: '/nirvignastudio/social-proof', icon: BellRing },

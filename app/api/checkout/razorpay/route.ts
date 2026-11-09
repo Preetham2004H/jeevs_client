@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
         amount: rzpOrder.amount, // In paise
         currency: rzpOrder.currency,
         calculatedTotal: finalServerAmount,
-        keyId: process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_live_TWpB2OW5IF4Jcn',
+        keyId: process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
       });
     }
 

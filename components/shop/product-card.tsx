@@ -79,15 +79,21 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const isFavorited = isInWishlist(product.id);
 
+  // Calculate discount percentage
+  const discountPercent =
+    product.compare_at_price && product.compare_at_price > product.price
+      ? Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)
+      : null;
+
   return (
     <div
-      className="group relative flex flex-col bg-white transition-all duration-500"
+      className="group relative flex flex-col bg-white transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Product Image Container */}
-      <div className="relative aspect-[3/4] w-full bg-[#F6F5F3] overflow-hidden">
-        <Link href={`/product/${product.slug}`} className="block w-full h-full">
+      {/* 1. Product Image Container (Shopify Glozin 3:4 aspect-ratio with 10px rounded corners) */}
+      <div className="relative aspect-[3/4] w-full bg-[#f5f5f5] rounded-[10px] overflow-hidden">
+        <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
           <Image
             src={displayImage || '/products/tee_black.jpg'}
             alt={product.title}
@@ -96,45 +102,45 @@ export function ProductCard({ product }: ProductCardProps) {
               const el = e.target as HTMLImageElement;
               if (el) el.src = '/products/tee_black.jpg';
             }}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-104"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
           />
         </Link>
 
-        {/* Minimalist Clean Luxury Badges */}
+        {/* Shopify Glozin Badge: Top-Left Red Percentage Off Pill */}
         <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 z-10 pointer-events-none">
-          {product.compare_at_price && product.compare_at_price > product.price ? (
-            <span className="w-fit bg-[#DC2626] text-white text-[9px] uppercase tracking-[0.18em] font-extrabold px-2 py-0.5 shadow-sm">
-              -{Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)}%
+          {discountPercent ? (
+            <span className="bg-[#D0473E] text-white text-[11px] font-semibold px-2 py-0.5 rounded-[4px] shadow-xs">
+              -{discountPercent}%
             </span>
           ) : product.is_bestseller ? (
-            <span className="w-fit bg-[#0E0E0E] text-white text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-0.5 shadow-sm">
+            <span className="bg-[#111111] text-white text-[10px] uppercase font-semibold px-2 py-0.5 rounded-[4px] shadow-xs">
               Bestseller
             </span>
           ) : product.is_new ? (
-            <span className="w-fit bg-white/95 text-[#0E0E0E] border border-zinc-300 text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-0.5 shadow-xs">
+            <span className="bg-white text-[#111111] border border-[#ebebeb] text-[10px] uppercase font-semibold px-2 py-0.5 rounded-[4px] shadow-xs">
               New
             </span>
           ) : null}
         </div>
 
-        {/* Action Buttons: Wishlist & Quick View */}
-        <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5">
+        {/* Action Buttons: Wishlist & Quick View (Round white icons top-right) */}
+        <div className="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1.5 transition-all duration-300">
           <button
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               toggleWishlist(product);
             }}
-            className={`p-2 rounded-full transition-all ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-md ${
               isFavorited
-                ? 'bg-white text-rose-600 shadow-sm'
-                : 'bg-white/80 hover:bg-white text-zinc-600 hover:text-black shadow-xs'
+                ? 'bg-white text-[#D0473E]'
+                : 'bg-white text-[#111111] hover:bg-[#111111] hover:text-white'
             }`}
             title={isFavorited ? 'Remove from Wishlist' : 'Add to Wishlist'}
             aria-label="Wishlist"
           >
-            <Heart className={`w-3.5 h-3.5 ${isFavorited ? 'fill-rose-600 text-rose-600' : ''}`} />
+            <Heart className={`w-4 h-4 ${isFavorited ? 'fill-[#D0473E] text-[#D0473E]' : ''}`} />
           </button>
 
           <button
@@ -144,11 +150,11 @@ export function ProductCard({ product }: ProductCardProps) {
               e.stopPropagation();
               setIsQuickViewOpen(true);
             }}
-            className="p-2 rounded-full bg-white/80 hover:bg-white text-zinc-600 hover:text-black shadow-xs transition-all opacity-0 group-hover:opacity-100 hidden sm:flex items-center justify-center"
+            className="w-9 h-9 rounded-full bg-white text-[#111111] hover:bg-[#111111] hover:text-white shadow-md transition-all opacity-0 group-hover:opacity-100 hidden sm:flex items-center justify-center"
             title="Quick View"
             aria-label="Quick View"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-4 h-4" />
           </button>
         </div>
 
@@ -161,10 +167,10 @@ export function ProductCard({ product }: ProductCardProps) {
               e.stopPropagation();
               setMobileQuickAddOpen(!mobileQuickAddOpen);
             }}
-            className="w-8 h-8 rounded-full bg-[#0C1427]/90 text-white shadow-md flex items-center justify-center hover:bg-black active:scale-95 transition-all"
+            className="w-9 h-9 rounded-full bg-white text-[#111111] shadow-md flex items-center justify-center hover:bg-[#111111] hover:text-white active:scale-95 transition-all border border-[#ebebeb]"
             aria-label="Quick Select Size"
           >
-            {mobileQuickAddOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {mobileQuickAddOpen ? <X className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
           </button>
         </div>
 
@@ -177,9 +183,9 @@ export function ProductCard({ product }: ProductCardProps) {
             }}
             className="absolute inset-0 bg-black/60 backdrop-blur-xs z-30 flex flex-col justify-end p-2.5 animate-in fade-in duration-200"
           >
-            <div className="bg-white p-3 shadow-2xl space-y-2 border border-zinc-200">
-              <div className="flex items-center justify-between pb-1 border-b border-zinc-100">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-black">
+            <div className="bg-white p-3 rounded-[10px] shadow-2xl space-y-2 border border-[#ebebeb]">
+              <div className="flex items-center justify-between pb-1 border-b border-[#ebebeb]">
+                <span className="text-[11px] uppercase font-semibold text-[#111111]">
                   Select Size
                 </span>
                 <button
@@ -191,7 +197,7 @@ export function ProductCard({ product }: ProductCardProps) {
                   }}
                   className="text-zinc-400 hover:text-black p-0.5"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="grid grid-cols-5 gap-1 pt-1">
@@ -206,16 +212,16 @@ export function ProductCard({ product }: ProductCardProps) {
                         handleQuickAdd(e, sz);
                         setMobileQuickAddOpen(false);
                       }}
-                      className={`h-7 text-[10px] font-sans font-medium transition-all flex items-center justify-center rounded-xs ${
+                      className={`h-8 text-[11px] font-sans font-medium transition-all flex flex-col items-center justify-center rounded-[6px] ${
                         !isAvailable
                           ? 'bg-zinc-100 text-zinc-300 cursor-not-allowed line-through'
                           : sz === selectedSize && justAdded
                           ? 'bg-emerald-600 text-white'
-                          : 'border border-zinc-300 hover:border-black hover:bg-black hover:text-white text-zinc-900 bg-white active:bg-black active:text-white'
+                          : 'border border-[#ebebeb] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] bg-white'
                       }`}
                       title={isAvailable ? `Add Size ${sz}` : 'Out of Stock'}
                     >
-                      {sz}
+                      <span>{sz}</span>
                     </button>
                   );
                 })}
@@ -224,15 +230,15 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        {/* Desktop Quick Size Selector on Hover */}
+        {/* Desktop Quick Size Selector on Hover (Shopify slide-up style) */}
         <div
-          className={`absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md px-3 py-2.5 border-t border-zinc-200 transition-all duration-300 hidden sm:flex items-center justify-between z-20 ${
+          className={`absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md px-3 py-2.5 border-t border-[#ebebeb] transition-all duration-300 hidden sm:flex items-center justify-between z-20 ${
             isHovered
               ? 'translate-y-0 opacity-100 pointer-events-auto'
               : 'translate-y-full opacity-0 pointer-events-none'
           }`}
         >
-          <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-zinc-700">
+          <span className="text-[11px] uppercase font-semibold text-[#111111]">
             Quick Add:
           </span>
           <div className="flex items-center gap-1.5">
@@ -251,7 +257,7 @@ export function ProductCard({ product }: ProductCardProps) {
                       ? 'text-zinc-300 cursor-not-allowed line-through'
                       : sz === selectedSize && justAdded
                       ? 'bg-emerald-600 text-white'
-                      : 'border border-zinc-300 hover:border-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white text-zinc-800 bg-white'
+                      : 'border border-[#ebebeb] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] bg-white'
                   }`}
                   title={isAvailable ? `Add Size ${sz}` : 'Out of Stock'}
                 >
@@ -263,59 +269,49 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
 
-      {/* Product Details Area */}
-      <div className="pt-3 pb-2 flex flex-col flex-1 bg-white">
+      {/* 2. Product Details Area (Shopify Glozin Centered Layout) */}
+      <div className="pt-3 pb-2 flex flex-col items-center text-center bg-white">
         {/* Color Dots */}
         {colors.length > 1 && (
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2">
-              {colors.map((c, idx) => (
-                <button
-                  key={c.name}
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setSelectedColorIndex(idx);
-                    setUserChosenColor(true);
-                  }}
-                  className={`w-3.5 h-3.5 rounded-full transition-all border border-black/10 ${
-                    idx === selectedColorIndex
-                      ? 'ring-2 ring-offset-2 ring-[#0E0E0E] scale-110'
-                      : 'opacity-70 hover:opacity-100 hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                  title={c.name}
-                  aria-label={c.name}
-                />
-              ))}
-            </div>
-            <span className="text-[10px] text-zinc-500 font-medium tracking-wide">
-              {currentColor.name}
-            </span>
+          <div className="flex items-center gap-1.5 mb-2">
+            {colors.map((c, idx) => (
+              <button
+                key={c.name}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedColorIndex(idx);
+                  setUserChosenColor(true);
+                }}
+                className={`w-3.5 h-3.5 rounded-full transition-all border border-black/10 ${
+                  idx === selectedColorIndex
+                    ? 'ring-2 ring-offset-2 ring-[#111111] scale-110'
+                    : 'opacity-70 hover:opacity-100 hover:scale-105'
+                }`}
+                style={{ backgroundColor: c.hex }}
+                title={c.name}
+                aria-label={c.name}
+              />
+            ))}
           </div>
         )}
 
-        {/* Product Title */}
-        <Link href={`/product/${product.slug}`} className="block group-hover:opacity-75 transition-opacity">
-          <h3 className="font-sans text-xs sm:text-sm font-medium text-[#0E0E0E] tracking-[0.05em] line-clamp-1">
+        {/* Product Title: Centered, Uppercase, 14-15px */}
+        <Link href={`/product/${product.slug}`} className="block group/title max-w-full">
+          <h3 className="font-sans text-[14px] sm:text-[15px] font-semibold text-[#111111] group-hover/title:text-[#D0473E] uppercase tracking-tight line-clamp-1 transition-colors">
             {product.title}
           </h3>
         </Link>
 
-        {/* Category / Silhouette */}
-        <span className="text-[10px] uppercase tracking-[0.18em] text-zinc-400 mt-0.5 block">
-          {product.category_name || product.fit}
-        </span>
-
-        {/* Pricing */}
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-xs sm:text-sm font-medium text-[#0E0E0E]">
-            ₹{product.price.toLocaleString('en-IN')}
+        {/* Pricing: Sale price in red (#D0473E), Compare price in dark-grey strikethrough */}
+        <div className="mt-1.5 flex items-baseline justify-center gap-2">
+          <span className="text-[14px] sm:text-[15px] font-semibold text-[#D0473E]">
+            Rs. {product.price.toLocaleString('en-IN')}.00
           </span>
           {product.compare_at_price && (
-            <span className="text-[11px] text-zinc-400 line-through">
-              ₹{product.compare_at_price.toLocaleString('en-IN')}
+            <span className="text-[12px] sm:text-[13px] text-[#888888] line-through">
+              Rs. {product.compare_at_price.toLocaleString('en-IN')}.00
             </span>
           )}
         </div>

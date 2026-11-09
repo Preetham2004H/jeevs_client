@@ -6,10 +6,10 @@ import { Product, ProductVariant } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const auth = await verifyAdminSession();
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {
@@ -28,7 +28,7 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const auth = await verifyAdminSession();
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {
@@ -72,10 +72,10 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const auth = await verifyAdminSession();
+  const auth = await verifyAdminSession(req);
   if (!auth.authorized) return auth.response;
 
   try {

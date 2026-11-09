@@ -117,7 +117,7 @@ export default function PrivacyPolicyPage() {
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-4 list-disc">
               <li>Order fulfillment, packaging, and pan-India dispatch</li>
               <li>Real-time shipment tracking updates via WhatsApp / SMS</li>
-              <li>Processing size exchanges, cancellations, and refunds</li>
+              <li>Processing orders, shipping confirmations, and dispatch</li>
               <li>Customer service inquiry resolution and fit consultations</li>
               <li>Prevention of fraudulent transactions and duplicate accounts</li>
               <li>Opt-in alerts regarding exclusive limited-edition drops</li>

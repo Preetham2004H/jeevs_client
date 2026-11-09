@@ -3,12 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck, Truck, RotateCcw, FileText, Copyright, HelpCircle } from 'lucide-react';
+import { ShieldCheck, Truck, FileText, Copyright, HelpCircle } from 'lucide-react';
 
 const POLICY_LINKS = [
   { href: '/privacy-policy', label: 'Privacy Policy', icon: ShieldCheck },
   { href: '/shipping-policy', label: 'Delivery & Shipping', icon: Truck },
-  { href: '/refund-policy', label: 'Returns & Refunds', icon: RotateCcw },
   { href: '/terms', label: 'Terms of Service', icon: FileText },
   { href: '/copyright', label: 'Copyright', icon: Copyright },
   { href: '/contact', label: 'Contact Us', icon: HelpCircle },
@@ -27,7 +26,6 @@ export function PolicyNav() {
               pathname === link.href ||
               (link.href === '/privacy-policy' && pathname === '/privacy') ||
               (link.href === '/shipping-policy' && pathname === '/delivery-policy') ||
-              (link.href === '/refund-policy' && pathname === '/returns-policy') ||
               (link.href === '/terms' && pathname === '/terms-and-conditions');
 
             return (

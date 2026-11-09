@@ -10,7 +10,6 @@ import {
   Star,
   ShoppingBag,
   Truck,
-  RotateCcw,
   ShieldCheck,
   Award,
   ChevronDown,
@@ -23,8 +22,6 @@ import {
   Users,
   Flame,
   Tag,
-  BatteryMedium,
-  BatteryWarning,
   Sparkles,
   Zap,
   Copy,
@@ -33,7 +30,6 @@ import { Product, ProductVariant } from '@/lib/types';
 import { useCart } from '@/context/cart-context';
 import { useWishlist } from '@/context/wishlist-context';
 import { useToast } from '@/context/toast-context';
-import { getWhatsAppProductOrderUrl } from '@/lib/whatsapp';
 import { ProductCard } from '@/components/shop/product-card';
 import { SizeGuideModal } from '@/components/shop/size-guide-modal';
 
@@ -57,6 +53,15 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   const [quantity, setQuantity] = useState(1);
   const [pincode, setPincode] = useState('');
   const [pincodeChecked, setPincodeChecked] = useState(false);
+  const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowMobileStickyBar(window.scrollY > 480);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Live viewers simulation & urgent counter
   const [activeViewers, setActiveViewers] = useState(14);
@@ -77,58 +82,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
   const { wishlist, toggleWishlist, isInWishlist } = useWishlist();
 
-  // Review modal state
-  const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  const [patronReviewRating, setPatronReviewRating] = useState(5);
-  const [patronReviewComment, setPatronReviewComment] = useState('');
-  const [patronReviewAuthor, setPatronReviewAuthor] = useState('');
-  const [patronReviews, setPatronReviews] = useState([
-    {
-      author: 'Lord Julian Sterling',
-      rating: 5,
-      date: '2 weeks ago',
-      verified: true,
-      text: 'Remarkable staple length and drape. The mercerization process bestows an elusive luster that outperforms Italian luxury houses costing four times as much.',
-    },
-    {
-      author: 'Vikramaditya S.',
-      rating: 5,
-      date: '1 month ago',
-      verified: true,
-      text: 'Impeccable collar structure that refuses to curl. A tailored gentlemanly silhouette without any pull under an unconstructed jacket.',
-    },
-  ]);
-
-  const handlePostReview = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!patronReviewAuthor.trim() || !patronReviewComment.trim()) return;
-    setPatronReviews([
-      {
-        author: patronReviewAuthor.trim(),
-        rating: patronReviewRating,
-        date: 'Just now',
-        verified: true,
-        text: patronReviewComment.trim(),
-      },
-      ...patronReviews,
-    ]);
-    success('Review Recorded', 'Your patronage assessment has been added to this garment portfolio.');
-    setReviewModalOpen(false);
-    setPatronReviewAuthor('');
-    setPatronReviewComment('');
-  };
-
   const isFavorited = product ? isInWishlist(product.id) : false;
-
-  const getPDPWhatsAppUrl = () => {
-    if (!product) return '#';
-    return getWhatsAppProductOrderUrl({
-      product,
-      color: currentColor.name,
-      size: selectedSize,
-      quantity,
-    });
-  };
 
   useEffect(() => {
     async function loadData() {
@@ -169,7 +123,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
           href="/shop"
           className="mt-6 px-6 py-2.5 bg-[#0C1427] text-white text-xs uppercase tracking-widest"
         >
-          Return to The Collection
+          Back to Collection
         </Link>
       </div>
     );
@@ -207,7 +161,6 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
   const currentStock = activeVariant?.stock ?? 10;
   const isOutOfStock = currentStock <= 0;
-  const isLowStock = currentStock > 0 && currentStock <= 5;
 
   const handleAddToCart = () => {
     if (!activeVariant || isOutOfStock) return;
@@ -331,21 +284,21 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
               </div>
 
               {/* Title */}
-              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#0E0E0E] font-normal leading-snug">
+              <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl text-[#111111] font-semibold tracking-tight leading-snug">
                 {product.title}
               </h1>
 
               {/* Pricing */}
               <div className="mt-3 flex items-baseline gap-3">
-                <span className="text-xl sm:text-2xl font-sans font-medium text-[#0E0E0E]">
-                  ₹{product.price.toLocaleString('en-IN')}
+                <span className="text-xl sm:text-2xl font-sans font-bold text-[#d0473e]">
+                  Rs. {product.price.toLocaleString('en-IN')}.00
                 </span>
                 {product.compare_at_price && (
-                  <span className="text-xs text-zinc-400 line-through">
-                    ₹{product.compare_at_price.toLocaleString('en-IN')}
+                  <span className="text-sm text-zinc-400 line-through">
+                    Rs. {product.compare_at_price.toLocaleString('en-IN')}.00
                   </span>
                 )}
-                <span className="text-[10px] text-zinc-400 ml-auto">Taxes & duties included</span>
+                <span className="text-[11px] text-zinc-500 ml-auto">Taxes &amp; shipping calculated at checkout</span>
               </div>
             </div>
 
@@ -360,67 +313,6 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 <span className="text-[11px] text-zinc-700">
                   <strong className="font-medium text-[#0E0E0E]">{activeViewers} people</strong> are viewing this.
                 </span>
-              </div>
-            </div>
-
-            {/* Privilege Offers Concession Box */}
-            <div className="p-4 border border-zinc-200 bg-white space-y-2.5">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2">
-                <div className="flex items-center gap-2">
-                  <Tag className="w-3.5 h-3.5 text-zinc-600" />
-                  <span className="text-[11px] uppercase tracking-[0.2em] font-medium text-[#0E0E0E]">
-                    Client Privileges
-                  </span>
-                </div>
-                <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-medium">
-                  2 Applicable
-                </span>
-              </div>
-
-              <div className="space-y-2 text-xs">
-                {/* Offer 1 */}
-                <div className="p-2.5 bg-[#F6F5F3] flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-[#0E0E0E] bg-white px-1.5 py-0.5 text-[10px] border border-zinc-200">
-                        AV10
-                      </span>
-                      <span className="text-zinc-800 text-[11px]">10% Inaugural savings</span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText('AV10');
-                      success('Code Copied', 'AV10 copied to clipboard');
-                    }}
-                    className="text-[10px] uppercase tracking-wider font-semibold text-[#0E0E0E] hover:opacity-75 transition-opacity flex items-center gap-1 luxury-link"
-                  >
-                    <Copy className="w-3 h-3" /> Copy
-                  </button>
-                </div>
-
-                {/* Offer 2 */}
-                <div className="p-2.5 bg-[#F6F5F3] flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-[#0E0E0E] bg-white px-1.5 py-0.5 text-[10px] border border-zinc-200">
-                        LUXE500
-                      </span>
-                      <span className="text-zinc-800 text-[11px]">Flat ₹500 concession &gt; ₹2,499</span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText('LUXE500');
-                      success('Code Copied', 'LUXE500 copied to clipboard');
-                    }}
-                    className="text-[10px] uppercase tracking-wider font-semibold text-[#0E0E0E] hover:opacity-75 transition-opacity flex items-center gap-1 luxury-link"
-                  >
-                    <Copy className="w-3 h-3" /> Copy
-                  </button>
-                </div>
               </div>
             </div>
 
@@ -487,10 +379,10 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                       onClick={() => {
                         setSelectedSize(sz);
                         if (!isAvailable) {
-                          info(`Size ${sz} is Currently Depleted`, 'Our atelier can craft it on special request via Concierge.');
+                          info(`Size ${sz} is Out of Stock`, 'Our atelier can craft it on special request via Concierge.');
                         }
                       }}
-                      className={`relative py-2 px-1 text-xs font-sans font-medium transition-all rounded-full border flex flex-col items-center justify-center ${
+                      className={`relative py-1.5 sm:py-2 px-0.5 sm:px-1 min-h-[46px] text-xs font-sans font-medium transition-all rounded-full border flex flex-col items-center justify-center ${
                         isSelected && isAvailable
                           ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-sm'
                           : isSelected && !isAvailable
@@ -499,12 +391,12 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                           ? 'bg-zinc-50 text-zinc-400 border-zinc-200 hover:border-zinc-300'
                           : 'bg-white text-zinc-800 border-zinc-300 hover:border-black active:bg-zinc-100'
                       }`}
-                      title={isAvailable ? `Select Size ${sz}` : `Size ${sz} - Sold Out`}
+                      title={isAvailable ? `Select Size ${sz}` : `Size ${sz} - Out of Stock`}
                     >
                       <span className={!isAvailable ? 'line-through text-zinc-400' : ''}>{sz}</span>
                       {!isAvailable && (
-                        <span className="text-[7.5px] font-bold uppercase tracking-tighter text-rose-600 leading-none mt-0.5">
-                          Out
+                        <span className="text-[6.5px] sm:text-[7px] font-bold uppercase tracking-tight text-rose-600 leading-none mt-0.5 text-center px-0.5 whitespace-nowrap">
+                          Out of Stock
                         </span>
                       )}
                     </button>
@@ -518,7 +410,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
                     <span className="text-[11px] leading-snug">
-                      Size <strong>{selectedSize}</strong> is currently depleted. Request priority restock with our atelier:
+                      Size <strong>{selectedSize}</strong> is currently out of stock. Request priority restock with our atelier:
                     </span>
                   </div>
                   <a
@@ -531,55 +423,6 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   </a>
                 </div>
               )}
-
-              {/* Real-time Battery Percentage Stock Gauge */}
-              {(() => {
-                const maxBenchmark = 25;
-                const batteryPct = Math.min(100, Math.max(8, Math.round((currentStock / maxBenchmark) * 100)));
-                const batteryColor =
-                  isOutOfStock
-                    ? 'bg-zinc-400'
-                    : isLowStock
-                    ? 'bg-rose-600'
-                    : currentStock <= 12
-                    ? 'bg-amber-500'
-                    : 'bg-[#0E0E0E]';
-
-                return (
-                  <div className="p-3 bg-[#F6F5F3] space-y-1.5 mt-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-1.5">
-                        <BatteryMedium className="w-3.5 h-3.5 text-zinc-700" />
-                        <span className="text-[11px] text-zinc-700">
-                          {isOutOfStock
-                            ? 'Stock Depleted'
-                            : `${currentStock} piece${currentStock > 1 ? 's' : ''} left in atelier`}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">
-                        {isOutOfStock ? '0%' : `${batteryPct}% available`}
-                      </span>
-                    </div>
-
-                    {/* Minimalist Battery Bar */}
-                    <div className="flex items-center gap-1">
-                      <div className="flex-1 h-2 bg-zinc-200 rounded-xs p-0.5 flex items-center">
-                        <div
-                          className={`h-full transition-all duration-700 ${batteryColor}`}
-                          style={{ width: `${isOutOfStock ? 0 : batteryPct}%` }}
-                        />
-                      </div>
-                      <div className="w-0.5 h-1.5 bg-zinc-300 rounded-r-xs" />
-                    </div>
-
-                    {isLowStock && (
-                      <p className="text-[10px] text-rose-600 font-medium tracking-wide">
-                        Limited availability — reserved upon bag placement.
-                      </p>
-                    )}
-                  </div>
-                );
-              })()}
             </div>
 
             {/* CTAs: Place in Cart & WhatsApp & Wishlist */}
@@ -594,7 +437,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                       : 'bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E]'
                   }`}
                 >
-                  {isOutOfStock ? `Size ${selectedSize} Sold Out` : 'Place in Cart'}
+                  {isOutOfStock ? `Size ${selectedSize} Out of Stock` : 'Place in Cart'}
                 </button>
 
                 <button
@@ -606,7 +449,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                       : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white'
                   }`}
                 >
-                  {isOutOfStock ? 'Sold Out' : 'Buy Now'}
+                  {isOutOfStock ? 'Out of Stock' : 'Buy Now'}
                 </button>
 
                 {/* Wishlist Button */}
@@ -624,34 +467,10 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </button>
               </div>
 
-              {/* Order / Request via WhatsApp CTA */}
-              <a
-                href={
-                  isOutOfStock
-                    ? `https://wa.me/918310274918?text=${encodeURIComponent(`Hello AVIVEKY, I would like to reserve / request restock for ${product.title} in size ${selectedSize}. Please notify me when available.`)}`
-                    : getPDPWhatsAppUrl()
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`w-full py-3.5 rounded-full text-[11px] uppercase tracking-[0.22em] font-medium flex items-center justify-center gap-2 transition-all shadow-sm ${
-                  isOutOfStock
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-700/20'
-                    : 'bg-white border border-[#0E0E0E] text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white'
-                }`}
-              >
-                <MessageCircle className={`w-4 h-4 ${isOutOfStock ? 'text-white' : 'text-emerald-600'}`} />
-                <span>
-                  {isOutOfStock
-                    ? `Request Size ${selectedSize} via WhatsApp`
-                    : 'Order via WhatsApp (8310274918)'}
-                </span>
-              </a>
-
-
               <div className="pt-2 flex items-center justify-around text-[10px] uppercase tracking-[0.18em] text-zinc-500">
                 <span>Complimentary Delivery</span>
                 <span>•</span>
-                <span>14-Day Exchanges</span>
+                <span>Express Shipping</span>
                 <span>•</span>
                 <span>Authentic Supima®</span>
               </div>
@@ -752,13 +571,13 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 )}
               </div>
 
-              {/* Shipping & Returns */}
+              {/* Shipping & Delivery */}
               <div className="py-3">
                 <button
                   onClick={() => setOpenAccordion(openAccordion === 'shipping' ? '' : 'shipping')}
                   className="w-full flex items-center justify-between text-left font-serif font-semibold text-zinc-900 text-sm"
                 >
-                  <span>Shipping & Concierge Doorstep Returns</span>
+                  <span>Shipping & Express Delivery</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       openAccordion === 'shipping' ? 'rotate-180' : ''
@@ -769,142 +588,13 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   <div className="pt-3 space-y-2 text-zinc-600 leading-relaxed font-light">
                     <p>• 100% Free Express Delivery on all orders nationwide with doorstep tracking.</p>
                     <p>• Hand-inspected, branded bespoke box packaging with signature tissue wrap.</p>
-                    <p>• Hassle-free 14-day doorstep exchange for size or alternative colourways.</p>
+                    <p>• Real-time dispatch alerts and live tracking via SMS and WhatsApp.</p>
                   </div>
                 )}
               </div>
             </div>
           </div>
         </div>
-
-        {/* Patron Reviews Section */}
-        <div className="mt-20 pt-12 border-t border-zinc-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
-            <div>
-              <span className="text-[10px] uppercase tracking-[0.35em] text-zinc-400 font-medium">
-                Client Impressions
-              </span>
-              <h2 className="font-serif text-2xl sm:text-3xl font-light text-[#0E0E0E] mt-1">
-                Patron Reviews ({patronReviews.length})
-              </h2>
-            </div>
-            <button
-              onClick={() => setReviewModalOpen(true)}
-              className="px-6 py-3 rounded-full bg-[#0E0E0E] hover:bg-zinc-800 text-white text-[10px] uppercase tracking-[0.25em] font-medium flex items-center gap-2 self-start sm:self-auto shadow-sm"
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>Write a Review</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-            {patronReviews.map((rev, idx) => (
-              <div key={idx} className="p-6 bg-[#F6F5F3] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-sans text-xs uppercase tracking-wider font-semibold text-[#0E0E0E]">{rev.author}</p>
-                    <p className="text-[10px] text-zinc-500 font-light">Verified Patron</p>
-                  </div>
-                  <div className="flex items-center gap-1 text-[#0E0E0E]">
-                    {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-[#0E0E0E] text-[#0E0E0E]" />
-                    ))}
-                  </div>
-                </div>
-                <p className="text-xs text-zinc-600 leading-relaxed font-light italic">
-                  &ldquo;{rev.text}&rdquo;
-                </p>
-                <p className="text-[10px] text-zinc-400 text-right">{rev.date}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Modal: Submit Patron Review */}
-        {reviewModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white max-w-md w-full p-6 sm:p-8 shadow-2xl border border-zinc-200 space-y-5 animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-                <h3 className="font-serif text-lg font-normal text-[#0E0E0E]">
-                  Patron Assessment
-                </h3>
-                <button onClick={() => setReviewModalOpen(false)} className="text-zinc-400 hover:text-black">
-                  ✕
-                </button>
-              </div>
-
-              <form onSubmit={handlePostReview} className="space-y-4 text-xs">
-                <div>
-                  <label className="block uppercase tracking-[0.2em] font-medium text-zinc-500 mb-1 text-[10px]">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={patronReviewAuthor}
-                    onChange={(e) => setPatronReviewAuthor(e.target.value)}
-                    placeholder="e.g. Lord Sterling"
-                    className="w-full px-3 py-2 border border-zinc-300 bg-[#F6F5F3] focus:outline-none focus:border-[#0E0E0E]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-[0.2em] font-medium text-zinc-500 mb-1 text-[10px]">
-                    Rating (1 to 5 Stars)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setPatronReviewRating(s)}
-                        className="p-1"
-                      >
-                        <Star
-                          className={`w-5 h-5 ${
-                            s <= patronReviewRating
-                              ? 'fill-[#0E0E0E] text-[#0E0E0E]'
-                              : 'text-zinc-300'
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-[0.2em] font-medium text-zinc-500 mb-1 text-[10px]">
-                    Fabric & Fit Impressions
-                  </label>
-                  <textarea
-                    required
-                    rows={4}
-                    value={patronReviewComment}
-                    onChange={(e) => setPatronReviewComment(e.target.value)}
-                    placeholder="Describe the hand-feel, collar resilience, drape, or fit..."
-                    className="w-full px-3 py-2 border border-zinc-300 bg-[#F6F5F3] focus:outline-none focus:border-[#0E0E0E]"
-                  />
-                </div>
-
-                <div className="flex gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setReviewModalOpen(false)}
-                    className="flex-1 py-3 rounded-full border border-zinc-300 text-zinc-700 uppercase tracking-widest font-medium text-[10px] hover:bg-zinc-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="flex-1 py-3 rounded-full bg-[#0E0E0E] hover:bg-zinc-800 text-white uppercase tracking-widest font-medium text-[10px] shadow-md"
-                  >
-                    Submit
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
 
         {/* Related Products Carousel */}
         {relatedProducts.length > 0 && (
@@ -933,6 +623,41 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
         onClose={() => setIsSizeGuideOpen(false)}
         productType={product?.category_name || 'Heavyweight Garment'}
       />
+
+      {/* Floating Sticky Purchase Bar on Mobile Phones */}
+      {showMobileStickyBar && product && (
+        <div className="lg:hidden fixed bottom-[57px] left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.1)] flex items-center justify-between gap-3 animate-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative w-10 h-12 bg-zinc-100 rounded-xs overflow-hidden shrink-0 border border-zinc-200">
+              <Image
+                src={galleryImages[0] || '/products/tee_black.jpg'}
+                alt=""
+                fill
+                className="object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#0E0E0E] truncate">{product.title}</p>
+              <p className="text-[11px] font-semibold text-zinc-900 flex items-center gap-1.5">
+                <span>₹{product.price.toLocaleString('en-IN')}</span>
+                <span className="text-[10px] text-zinc-400 font-normal">| Size {selectedSize}</span>
+              </p>
+            </div>
+          </div>
+
+          <button
+            disabled={isOutOfStock}
+            onClick={handleAddToCart}
+            className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all shadow-sm ${
+              isOutOfStock
+                ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
+                : 'bg-[#0E0E0E] text-white hover:bg-black active:scale-95'
+            }`}
+          >
+            {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

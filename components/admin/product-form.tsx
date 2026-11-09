@@ -300,7 +300,7 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
           color_hex: cw.colorHex || '#111111',
           size,
           stock: stockQty,
-          sku: `AV-${generatedSlug.toUpperCase().substring(0, 4)}-${cw.colorName.substring(0, 3).toUpperCase()}-${size}`,
+          sku: `AV-${generatedSlug.toUpperCase().substring(0, 4)}-${cw.colorName.substring(0, 3).toUpperCase()}-${size}-${Math.floor(100 + Math.random() * 900)}`,
           image_url: cw.imageUrl || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=900&auto=format&fit=crop',
           secondary_image_url: cw.secondaryImageUrl || undefined,
         });
@@ -323,7 +323,7 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
         category_id: finalCategoryId,
         is_featured: isFeatured,
         is_new: isNew,
-        is_bestseller: false,
+        is_bestseller: initialProduct?.is_bestseller ?? false,
       },
       variants,
     };

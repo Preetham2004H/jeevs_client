@@ -20,7 +20,7 @@ import { useToast } from '@/context/toast-context';
 const ICON_PRESETS = [
   { key: 'truck', label: 'Truck (Shipping)', icon: Truck },
   { key: 'headphones', label: 'Headphones (Support)', icon: Headphones },
-  { key: 'rotate-ccw', label: 'Rotate Arrow (Returns)', icon: RotateCcw },
+  { key: 'rotate-ccw', label: 'Rotate Arrow (Cycle)', icon: RotateCcw },
   { key: 'credit-card', label: 'Card (Payment)', icon: CreditCard },
   { key: 'shield-check', label: 'Shield (Security)', icon: ShieldCheck },
   { key: 'award', label: 'Award (Quality)', icon: Award },
@@ -132,7 +132,7 @@ export default function AdminTrustPillarsPage() {
             Store Trust Pillars
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Manage the 4 core guarantees displayed below the product collections (Free Shipping, Support, Returns, Payments).
+            Manage the 4 core guarantees displayed below the product collections (Free Shipping, Support, Quality, Payments).
           </p>
         </div>
 

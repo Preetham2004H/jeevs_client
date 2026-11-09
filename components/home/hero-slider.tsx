@@ -3,21 +3,26 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HeroSlide } from '@/lib/types';
+
+interface ExtendedHeroSlide extends HeroSlide {
+  mobile_image_url?: string;
+}
 
 interface HeroSliderProps {
   slides?: HeroSlide[];
 }
 
 export function HeroSlider({ slides = [] }: HeroSliderProps) {
-  const defaultSlides: HeroSlide[] = [
+  const defaultSlides: ExtendedHeroSlide[] = [
     {
       id: 'slide-1',
       title: 'New Arrival',
       subtitle: 'AVIVEKY Streetwear & Graphic Tees 2026',
       badge_text: 'HOT DROPS',
       image_url: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_-_2024-12-27T174247.379.png?v=1737616864&width=1920',
+      mobile_image_url: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_-_2025-01-03T192419.290.png?v=1737616864&width=750',
       button_text: 'Shop Collection',
       button_link: '/collections/oversized-t-shirts',
       text_alignment: 'left',
@@ -30,9 +35,10 @@ export function HeroSlider({ slides = [] }: HeroSliderProps) {
       subtitle: 'Exclusive Heavyweight Streetwear & Anime Graphic Tees',
       badge_text: 'LIMITED EDITION',
       image_url: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_-_2024-12-27T173455.563.png?v=1737616950&width=1920',
+      mobile_image_url: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_-_2025-01-03T192610.017.png?v=1737617018&width=750',
       button_text: 'Shop Collection',
       button_link: '/collections/t-shirts',
-      text_alignment: 'center',
+      text_alignment: 'left',
       display_order: 2,
       is_active: true,
     },
@@ -42,15 +48,22 @@ export function HeroSlider({ slides = [] }: HeroSliderProps) {
       subtitle: 'Engineered Luxury Combed Cotton Plain T-Shirts',
       badge_text: 'SUPREME SOFTNESS',
       image_url: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_83.png?v=1737617049&width=1920',
+      mobile_image_url: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_78.png?v=1737617050&width=750',
       button_text: 'Shop Collection',
       button_link: '/collections/plain-t-shirts',
-      text_alignment: 'right',
+      text_alignment: 'left',
       display_order: 3,
       is_active: true,
     },
   ];
 
-  const activeSlides = slides.length > 0 ? slides.filter(s => s.is_active) : defaultSlides;
+  const activeSlides: ExtendedHeroSlide[] = slides.length > 0
+    ? slides.filter(s => s.is_active).map((s, idx) => ({
+        ...s,
+        mobile_image_url: defaultSlides[idx % defaultSlides.length]?.mobile_image_url,
+      }))
+    : defaultSlides;
+
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -65,16 +78,9 @@ export function HeroSlider({ slides = [] }: HeroSliderProps) {
   if (activeSlides.length === 0) return null;
   const slide = activeSlides[current];
 
-  const alignClass =
-    slide.text_alignment === 'center'
-      ? 'items-center text-center'
-      : slide.text_alignment === 'right'
-      ? 'items-end text-right'
-      : 'items-start text-left';
-
   return (
     <section
-      className="relative w-full min-h-[60vh] sm:min-h-[75vh] lg:min-h-[85vh] bg-[#0E0E0E] overflow-hidden flex items-center group"
+      className="relative w-full h-[75vh] sm:h-[80vh] lg:h-screen min-h-[520px] bg-[#f5f5f5] overflow-hidden group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -86,76 +92,86 @@ export function HeroSlider({ slides = [] }: HeroSliderProps) {
             index === current ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
           }`}
         >
-          <Image
-            src={s.image_url}
-            alt={s.title}
-            fill
-            sizes="100vw"
-            priority={index === 0}
-            loading={index === 0 ? 'eager' : 'lazy'}
-            className="object-cover object-center brightness-[0.88]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          {/* Desktop Image */}
+          <div className="hidden sm:block absolute inset-0">
+            <Image
+              src={s.image_url}
+              alt={s.title}
+              fill
+              sizes="100vw"
+              priority={index === 0}
+              className="object-cover object-center"
+            />
+          </div>
+
+          {/* Mobile Image (Portrait Crop exact like Shopify) */}
+          <div className="sm:hidden absolute inset-0">
+            <Image
+              src={s.mobile_image_url || s.image_url}
+              alt={s.title}
+              fill
+              sizes="100vw"
+              priority={index === 0}
+              className="object-cover object-center"
+            />
+          </div>
         </div>
       ))}
 
-      {/* Content Overlay */}
-      <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 w-full py-16">
-        <div className={`max-w-2xl flex flex-col ${alignClass} space-y-4`}>
+      {/* Text Box — bottom-left desktop, centered overlay on mobile, semi-transparent white */}
+      <div className="absolute inset-0 z-20 flex items-end sm:items-end justify-center sm:justify-start pointer-events-none p-4 sm:p-8 lg:p-12">
+        <div className="pointer-events-auto w-full sm:w-auto sm:max-w-sm bg-white/90 backdrop-blur-md p-5 sm:p-6 rounded-[8px] shadow-lg text-center sm:text-left">
           {slide.badge_text && (
-            <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-md text-white border border-white/30 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] rounded-full animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-[#d0473e] mb-1.5 sm:mb-2">
               {slide.badge_text}
             </span>
           )}
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white font-sans uppercase leading-tight animate-in fade-in slide-in-from-bottom-3 duration-600">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#111111] leading-tight mb-2 font-sans uppercase">
             {slide.title}
           </h1>
 
           {slide.subtitle && (
-            <p className="text-xs sm:text-sm lg:text-base text-zinc-200 font-light max-w-lg leading-relaxed tracking-wide animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <p className="text-xs sm:text-sm text-[#444444] font-normal leading-relaxed mb-4">
               {slide.subtitle}
             </p>
           )}
 
-          <div className="pt-2 animate-in fade-in slide-in-from-bottom-5 duration-800">
-            <Link
-              href={slide.button_link || '/collections/all'}
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 bg-white text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white text-xs uppercase tracking-[0.2em] font-bold transition-all duration-300 rounded-full shadow-2xl border border-white group/btn"
-            >
-              <span>{slide.button_text || 'Shop Collection'}</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
-            </Link>
-          </div>
+          <Link
+            href={slide.button_link || '/collections/all'}
+            className="inline-flex items-center justify-center w-full sm:w-auto px-7 py-3 bg-[#111111] text-white text-xs uppercase tracking-[0.15em] font-semibold transition-all duration-300 rounded-full hover:bg-[#d0473e] shadow-md"
+          >
+            {slide.button_text || 'Shop Collection'}
+          </Link>
         </div>
       </div>
 
-      {/* Navigation Arrows */}
+      {/* Navigation Arrows — circular, hidden on small screens */}
       {activeSlides.length > 1 && (
         <>
           <button
             onClick={() => setCurrent((prev) => (prev - 1 + activeSlides.length) % activeSlides.length)}
-            className="absolute left-4 z-30 w-11 h-11 rounded-full bg-black/40 hover:bg-white text-white hover:text-black backdrop-blur-md border border-white/20 flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 text-[#111111] hover:bg-white hidden sm:flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-md"
             aria-label="Previous Slide"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={() => setCurrent((prev) => (prev + 1) % activeSlides.length)}
-            className="absolute right-4 z-30 w-11 h-11 rounded-full bg-black/40 hover:bg-white text-white hover:text-black backdrop-blur-md border border-white/20 flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 text-[#111111] hover:bg-white hidden sm:flex items-center justify-center transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-md"
             aria-label="Next Slide"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
-          {/* Dots Indicator */}
-          <div className="absolute bottom-6 left-0 right-0 z-30 flex items-center justify-center gap-2">
+          {/* Dots */}
+          <div className="absolute bottom-3 right-4 sm:bottom-5 sm:right-6 z-30 flex items-center gap-1.5">
             {activeSlides.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrent(idx)}
                 className={`h-2 rounded-full transition-all duration-300 ${
-                  idx === current ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
+                  idx === current ? 'w-6 bg-[#111111]' : 'w-2 bg-[#111111]/30 hover:bg-[#111111]/60'
                 }`}
                 aria-label={`Go to slide ${idx + 1}`}
               />

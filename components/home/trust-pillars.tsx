@@ -28,9 +28,9 @@ export function TrustPillars({ pillars = [] }: TrustPillarsProps) {
     },
     {
       id: 'tp-3',
-      title: '7 DAYS RETURN',
-      description: 'Simply return it within 7 days for an exchange. Please make sure items are undamaged.',
-      icon_name: 'RotateCcw',
+      title: 'PREMIUM ATELIER QUALITY',
+      description: 'Engineered with 380 GSM fleece and 240 GSM combed cotton. Built for daily comfort.',
+      icon_name: 'ShieldCheck',
       display_order: 3,
       is_active: true,
     },
@@ -48,29 +48,29 @@ export function TrustPillars({ pillars = [] }: TrustPillarsProps) {
 
   const getIcon = (iconName?: string) => {
     const norm = (iconName || '').toLowerCase();
-    if (norm.includes('truck')) return <Truck className="w-6 h-6 text-[#0E0E0E]" />;
-    if (norm.includes('headphone') || norm.includes('support')) return <Headphones className="w-6 h-6 text-[#0E0E0E]" />;
-    if (norm.includes('rotate') || norm.includes('return')) return <RotateCcw className="w-6 h-6 text-[#0E0E0E]" />;
-    return <ShieldCheck className="w-6 h-6 text-[#0E0E0E]" />;
+    if (norm.includes('truck')) return <Truck className="w-5 h-5 text-[#111111]" />;
+    if (norm.includes('headphone') || norm.includes('support')) return <Headphones className="w-5 h-5 text-[#111111]" />;
+    if (norm.includes('rotate') || norm.includes('return')) return <RotateCcw className="w-5 h-5 text-[#111111]" />;
+    return <ShieldCheck className="w-5 h-5 text-[#111111]" />;
   };
 
   return (
-    <section className="py-12 sm:py-16 bg-white border-b border-zinc-200">
+    <section className="py-12 sm:py-16 bg-white border-b border-[#ebebeb]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {activePillars.map((pillar) => (
             <div
               key={pillar.id}
-              className="flex items-start gap-4 p-4 rounded-xs border border-zinc-100 hover:border-zinc-300 transition-all bg-zinc-50/50"
+              className="flex items-center gap-4 p-5 rounded-[10px] border border-[#ebebeb] hover:border-[#111111] transition-all bg-white shadow-xs"
             >
-              <div className="w-12 h-12 rounded-full bg-white border border-zinc-200 flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-full bg-[#f5f5f5] flex items-center justify-center shrink-0">
                 {getIcon(pillar.icon || pillar.icon_name)}
               </div>
-              <div className="space-y-1">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
+              <div className="space-y-0.5">
+                <h4 className="text-[13px] font-semibold uppercase tracking-wider text-[#111111]">
                   {pillar.title}
                 </h4>
-                <p className="text-[11px] text-zinc-500 leading-relaxed font-light">
+                <p className="text-[12px] text-[#666666] leading-relaxed">
                   {pillar.subtitle || pillar.description}
                 </p>
               </div>

@@ -71,6 +71,7 @@ export interface Coupon {
   discount_percent: number;
   discount_amount: number;
   min_order_value: number;
+  max_discount?: number | null;
   usage_limit?: number | null;
   per_user_limit: number;
   times_used: number;
@@ -103,7 +104,18 @@ export interface Address {
   is_default: boolean;
 }
 
-export type OrderStatus = 'Placed' | 'Confirmed' | 'Shipped' | 'Delivered';
+export type OrderStatus =
+  | 'Placed'
+  | 'Processing'
+  | 'Packed'
+  | 'Confirmed'
+  | 'Shipped'
+  | 'Out for Delivery'
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Return Requested'
+  | 'Returned'
+  | 'Refunded';
 
 export interface OrderItem {
   id: string;
@@ -197,6 +209,18 @@ export interface HeroSlide {
   display_order: number;
   is_active: boolean;
   created_at?: string;
+}
+
+export interface DealOfTheWeekConfig {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  status_text: string;
+  button_text: string;
+  product_link: string;
+  desktop_image: string;
+  mobile_image: string;
+  is_active: boolean;
 }
 
 export interface AnnouncementMessage {

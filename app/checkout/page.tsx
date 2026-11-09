@@ -357,7 +357,7 @@ export default function CheckoutPage() {
           }) {
             try {
               // Verify signature on backend
-              await fetch('/api/checkout/razorpay', {
+              const verifyRes = await fetch('/api/checkout/razorpay', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -367,6 +367,11 @@ export default function CheckoutPage() {
                   razorpaySignature: response.razorpay_signature,
                 }),
               });
+
+              const verifyData = await verifyRes.json();
+              if (!verifyData.success) {
+                throw new Error(verifyData.message || 'Payment signature verification failed');
+              }
 
               await finalizeOrder(
                 response.razorpay_payment_id,

@@ -120,14 +120,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const discountAmount = useMemo(() => {
     if (!appliedCoupon) return 0;
-    if (appliedCoupon.min_order_value && subtotal < appliedCoupon.min_order_value) {
+    const minVal = Number(appliedCoupon.min_order_value || 0);
+    if (minVal > 0 && subtotal < minVal) {
       return 0;
     }
     if (appliedCoupon.discount_percent > 0) {
-      return Math.round((subtotal * appliedCoupon.discount_percent) / 100);
+      let calculated = Math.round((subtotal * appliedCoupon.discount_percent) / 100);
+      if (appliedCoupon.max_discount && Number(appliedCoupon.max_discount) > 0) {
+        calculated = Math.min(calculated, Number(appliedCoupon.max_discount));
+      }
+      return calculated;
     }
     if (appliedCoupon.discount_amount > 0) {
-      return Math.min(appliedCoupon.discount_amount, subtotal);
+      return Math.min(Number(appliedCoupon.discount_amount), subtotal);
     }
     return 0;
   }, [appliedCoupon, subtotal]);
@@ -216,9 +221,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setAppliedCoupon(data.coupon);
         return { success: true, message: data.message };
       }
-      return { success: false, message: data.message || 'Invalid coupon' };
+      return { success: false, message: data.message || 'This is a wrong coupon' };
     } catch {
-      return { success: false, message: 'Could not validate coupon' };
+      return { success: false, message: 'This is a wrong coupon' };
     }
   };
 

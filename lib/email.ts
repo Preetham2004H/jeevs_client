@@ -240,3 +240,102 @@ export async function sendPasswordResetEmail(to: string, name: string, otp: stri
 
   return sendEmail({ to, subject, html });
 }
+
+/**
+ * Dispatches an order confirmation receipt to the patron
+ */
+export async function sendOrderConfirmationEmail(
+  to: string,
+  order: {
+    order_number: string;
+    customer_name: string;
+    total_amount: number;
+    items?: Array<{
+      product_title: string;
+      color_name: string;
+      size: string;
+      quantity: number;
+      price: number;
+    }>;
+  }
+) {
+  const subject = `Order Confirmed: ${order.order_number} — AVIVEKY Atelier`;
+  const itemsHtml = (order.items || [])
+    .map(
+      (it) => `
+      <tr>
+        <td style="padding: 10px 0; border-bottom: 1px solid #F3F4F6; font-size: 13px; color: #111827;">
+          <strong>${it.product_title}</strong><br/>
+          <span style="font-size: 11px; color: #6B7280;">Color: ${it.color_name} | Size: ${it.size} | Qty: ${it.quantity}</span>
+        </td>
+        <td style="padding: 10px 0; border-bottom: 1px solid #F3F4F6; font-size: 13px; color: #111827; text-align: right; vertical-align: top;">
+          ₹${(it.price * it.quantity).toLocaleString('en-IN')}
+        </td>
+      </tr>`
+    )
+    .join('');
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Order Confirmation - AVIVEKY</title>
+</head>
+<body style="margin: 0; padding: 40px 10px; background-color: #FAF8F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 580px; background-color: #FFFFFF; border: 1px solid #E5E2DC; box-shadow: 0 4px 20px rgba(12, 20, 39, 0.05);">
+    <tr>
+      <td style="padding: 36px 40px; background-color: #0C1427; text-align: center;">
+        <h1 style="margin: 0; font-family: Georgia, serif; font-size: 24px; font-weight: normal; letter-spacing: 0.25em; color: #FFFFFF; text-transform: uppercase;">
+          AVIVEKY
+        </h1>
+        <p style="margin: 4px 0 0 0; font-size: 9px; letter-spacing: 0.35em; color: #C5A880; text-transform: uppercase;">
+          Atelier Order Receipt
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 36px 40px 20px 40px; text-align: left;">
+        <span style="font-size: 10px; font-weight: bold; letter-spacing: 0.25em; color: #8B6B38; text-transform: uppercase; display: block; margin-bottom: 8px;">
+          Order Confirmation
+        </span>
+        <h2 style="margin: 0 0 12px 0; font-family: Georgia, serif; font-size: 20px; font-weight: normal; color: #111827;">
+          Thank You, ${order.customer_name || 'Patron'}.
+        </h2>
+        <p style="margin: 0 0 20px 0; font-size: 13px; line-height: 1.6; color: #4B5563;">
+          Your order <strong style="font-family: monospace; color: #0C1427;">#${order.order_number}</strong> has been secured in our atelier ledger.
+        </p>
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 20px;">
+          <thead>
+            <tr>
+              <th style="padding-bottom: 8px; border-bottom: 2px solid #E5E7EB; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #6B7280;">Item</th>
+              <th style="padding-bottom: 8px; border-bottom: 2px solid #E5E7EB; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #6B7280;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsHtml}
+            <tr>
+              <td style="padding-top: 14px; font-size: 14px; font-weight: bold; color: #111827;">Total Paid</td>
+              <td style="padding-top: 14px; font-size: 14px; font-weight: bold; color: #111827; text-align: right;">₹${Number(order.total_amount).toLocaleString('en-IN')}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="font-size: 12px; line-height: 1.6; color: #6B7280; margin-top: 24px;">
+          We will notify you with courier tracking information once your garments leave our dispatch facility.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding: 24px 40px; border-top: 1px solid #F3F4F6; background-color: #FAFAFA; text-align: center;">
+        <p style="margin: 0; font-size: 11px; color: #9CA3AF; letter-spacing: 0.05em;">
+          AVIVEKY &bull; Concierge WhatsApp: +91 8310274918 &bull; Bengaluru, India
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+
+  return sendEmail({ to, subject, html });
+}

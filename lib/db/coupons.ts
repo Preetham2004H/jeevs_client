@@ -72,7 +72,7 @@ export async function validateCouponForCheckout(
 ): Promise<{ valid: boolean; message: string; discountAmount?: number; coupon?: Coupon }> {
   const coupon = await getCouponByCode(code);
   if (!coupon) {
-    return { valid: false, message: 'Invalid coupon code' };
+    return { valid: false, message: 'This is a wrong coupon' };
   }
 
   if (!coupon.active) {
@@ -83,10 +83,19 @@ export async function validateCouponForCheckout(
     return { valid: false, message: 'This coupon has expired' };
   }
 
-  if (subtotal < coupon.min_order_value) {
+  const minOrderVal = Number(coupon.min_order_value || 0);
+
+  if (subtotal < minOrderVal) {
+    const diff = minOrderVal - subtotal;
+    const discountLabel = coupon.discount_type === 'percent' || coupon.discount_percent > 0
+      ? `${coupon.discount_percent}% discount`
+      : `₹${Number(coupon.discount_amount || 0).toLocaleString('en-IN')} discount`;
+    const maxClaimableNotice = coupon.max_discount && coupon.max_discount > 0
+      ? ` (Max claimable: ₹${Number(coupon.max_discount).toLocaleString('en-IN')})`
+      : '';
     return {
       valid: false,
-      message: `Requires a minimum purchase of ₹${coupon.min_order_value.toLocaleString('en-IN')}`,
+      message: `Requires a minimum cart value of ₹${minOrderVal.toLocaleString('en-IN')} to get ${discountLabel}${maxClaimableNotice} (Add ₹${diff.toLocaleString('en-IN')} more to your cart).`,
     };
   }
 
@@ -111,15 +120,27 @@ export async function validateCouponForCheckout(
   let discountAmount = 0;
   if (coupon.discount_type === 'percent' || coupon.discount_percent > 0) {
     discountAmount = Math.round((subtotal * coupon.discount_percent) / 100);
+    // Apply maximum claimable discount cap if set
+    if (coupon.max_discount && Number(coupon.max_discount) > 0) {
+      discountAmount = Math.min(discountAmount, Number(coupon.max_discount));
+    }
   } else {
-    discountAmount = Math.min(coupon.discount_amount, subtotal);
+    discountAmount = Math.min(Number(coupon.discount_amount || 0), subtotal);
   }
+
+  const maxClaimableText = coupon.max_discount && Number(coupon.max_discount) > 0
+    ? ` • Max claimable: ₹${Number(coupon.max_discount).toLocaleString('en-IN')}`
+    : ' • Max claimable: No limit';
+
+  const benefitLabel = coupon.discount_type === 'percent' || coupon.discount_percent > 0
+    ? `${coupon.discount_percent}% off applicable on cart value`
+    : `₹${Number(coupon.discount_amount || 0).toLocaleString('en-IN')} flat off`;
 
   return {
     valid: true,
     coupon,
     discountAmount,
-    message: `Coupon '${coupon.code}' applied successfully!`,
+    message: `Privilege code '${coupon.code}' applied! ${benefitLabel} (Min cart: ₹${minOrderVal.toLocaleString('en-IN')}${maxClaimableText}).`,
   };
 }
 
@@ -127,12 +148,22 @@ export async function validateCouponForCheckout(
  * Creates or updates a coupon in Cloudflare D1.
  */
 export async function saveCoupon(coupon: Coupon): Promise<Coupon> {
+  const minVal = Number(coupon.min_order_value || 0);
+  const maxCap = coupon.max_discount && Number(coupon.max_discount) > 0 ? Number(coupon.max_discount) : null;
+  const maxCapNotice = maxCap ? ` (Max claimable: ₹${maxCap.toLocaleString('en-IN')})` : '';
+
+  const autoDescription = coupon.description?.trim() || (
+    (coupon.discount_type === 'percent' || (coupon.discount_percent && coupon.discount_percent > 0))
+      ? `${coupon.discount_percent}% off applicable on minimum cart value of ₹${minVal.toLocaleString('en-IN')}${maxCapNotice}`
+      : `Flat ₹${Number(coupon.discount_amount || 0).toLocaleString('en-IN')} off on minimum cart value of ₹${minVal.toLocaleString('en-IN')}`
+  );
+
   await db
     .prepare(
       `INSERT OR REPLACE INTO coupons (
         id, code, discount_type, discount_percent, discount_amount, min_order_value,
-        usage_limit, per_user_limit, times_used, expires_at, active, description
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        max_discount, usage_limit, per_user_limit, times_used, expires_at, active, description
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       coupon.id,
@@ -140,17 +171,18 @@ export async function saveCoupon(coupon: Coupon): Promise<Coupon> {
       coupon.discount_type || 'percent',
       coupon.discount_percent || 0,
       coupon.discount_amount || 0,
-      coupon.min_order_value || 0,
+      minVal,
+      maxCap,
       coupon.usage_limit || null,
       coupon.per_user_limit || 1,
       coupon.times_used || 0,
       coupon.expires_at || null,
       coupon.active ? 1 : 0,
-      coupon.description || ''
+      autoDescription
     )
     .run();
 
-  return coupon;
+  return { ...coupon, description: autoDescription, max_discount: maxCap };
 }
 
 /**

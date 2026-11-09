@@ -5,6 +5,7 @@
  */
 
 import { db } from './client';
+import { DealOfTheWeekConfig } from '@/lib/types';
 
 export interface ShippingSettings {
   freeShippingEnabled: boolean;
@@ -122,4 +123,55 @@ export function calculateShippingFee(netSubtotal: number, settings: ShippingSett
   }
 
   return Math.max(0, settings.standardShippingFee);
+}
+
+export const DEFAULT_DEAL_OF_THE_WEEK: DealOfTheWeekConfig = {
+  eyebrow: 'DEAL OF THE WEEK',
+  title: 'HOT SALE OFFER 50%OFF',
+  subtitle: 'Explore our considered collection for the new season.',
+  status_text: 'Time expired',
+  button_text: 'Get at Only RS. 1,299.00',
+  product_link: '/collections/all',
+  desktop_image: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/Untitled_design_-_2024-12-13T160001.490.png?v=1737620630&width=1920',
+  mobile_image: 'https://stitchclothes-shop.myshopify.com/cdn/shop/files/HOODIS_1.png?v=1737620630&width=720',
+  is_active: true,
+};
+
+export async function getDealOfTheWeek(): Promise<DealOfTheWeekConfig> {
+  try {
+    await ensureSettingsTable();
+    const row = await db.prepare('SELECT value FROM store_settings WHERE key = ?')
+      .bind('deal_of_the_week')
+      .first<{ value: string }>();
+
+    if (row && row.value) {
+      return { ...DEFAULT_DEAL_OF_THE_WEEK, ...JSON.parse(row.value) };
+    }
+  } catch (err) {
+    console.warn('[D1 Get Deal Of The Week Warning]:', err);
+  }
+  return DEFAULT_DEAL_OF_THE_WEEK;
+}
+
+export async function updateDealOfTheWeek(newConfig: Partial<DealOfTheWeekConfig>): Promise<DealOfTheWeekConfig> {
+  const current = await getDealOfTheWeek();
+  const updated: DealOfTheWeekConfig = {
+    ...current,
+    ...newConfig,
+  };
+
+  try {
+    await ensureSettingsTable();
+    const jsonValue = JSON.stringify(updated);
+    await db.prepare(`
+      INSERT INTO store_settings (key, value, updated_at)
+      VALUES ('deal_of_the_week', ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(key) DO UPDATE SET
+        value = excluded.value,
+        updated_at = CURRENT_TIMESTAMP
+    `).bind(jsonValue).run();
+  } catch (err) {
+    console.warn('[D1 Update Deal Of The Week Warning]:', err);
+  }
+  return updated;
 }

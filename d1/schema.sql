@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS coupons (
     discount_percent INTEGER DEFAULT 0,
     discount_amount INTEGER DEFAULT 0,
     min_order_value INTEGER DEFAULT 0,
+    max_discount INTEGER, -- NULL = no cap on discount
     usage_limit INTEGER, -- NULL = unlimited
     per_user_limit INTEGER DEFAULT 1,
     times_used INTEGER DEFAULT 0,

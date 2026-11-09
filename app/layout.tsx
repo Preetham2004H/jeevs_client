@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Instrument_Sans } from 'next/font/google';
+import Script from 'next/script';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './globals.css';
 import { BootstrapClient } from '@/components/ui/bootstrap-client';
@@ -10,15 +11,9 @@ import { WishlistProvider } from '@/context/wishlist-context';
 import { ToastProvider } from '@/context/toast-context';
 import { StoreShell } from '@/components/layout/store-shell';
 
-const inter = Inter({
+const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-playfair',
+  variable: '--font-instrument',
   display: 'swap',
 });
 
@@ -26,6 +21,9 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  userScalable: true,
+  viewportFit: 'cover',
+  themeColor: '#0E0E0E',
 };
 
 export const metadata: Metadata = {
@@ -58,8 +56,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={instrumentSans.variable}>
       <head>
+        {/* Bootstrap 5 Icons CDN */}
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
@@ -80,8 +79,13 @@ export default function RootLayout({
           }
         `}</style>
       </head>
-      <body className={inter.className}>
+      <body className={instrumentSans.className}>
         <BootstrapClient />
+        {/* Official Bootstrap 5.3 Bundle with Popper for full mobile responsiveness & components */}
+        <Script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          strategy="afterInteractive"
+        />
         <ClerkProvider
           appearance={{
             variables: {

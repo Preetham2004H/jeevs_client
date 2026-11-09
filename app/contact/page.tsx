@@ -36,7 +36,7 @@ export default function ContactPage() {
             Contact Atelier
           </h1>
           <p className="text-zinc-400 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            Have questions about garment sizing, order tracking, bulk custom orders, or returns? Our dedicated concierge is here to assist.
+            Have questions about garment sizing, order tracking, or bulk custom orders? Our dedicated concierge is here to assist.
           </p>
         </div>
       </div>
@@ -54,7 +54,7 @@ export default function ContactPage() {
             </div>
             <h3 className="font-serif text-base font-bold text-black">WhatsApp Concierge</h3>
             <p className="text-xs text-zinc-500 leading-relaxed">
-              Instant responses for sizing advice, exchange requests, and live tracking assistance.
+              Instant responses for sizing advice, product questions, and live tracking assistance.
             </p>
             <div className="pt-2">
               <a
@@ -76,7 +76,7 @@ export default function ContactPage() {
             </div>
             <h3 className="font-serif text-base font-bold text-black">Email Support</h3>
             <p className="text-xs text-zinc-500 leading-relaxed">
-              For formal inquiries, invoice requests, returns, and media/press kit requests.
+              For formal inquiries, invoice requests, bespoke orders, and media/press kit requests.
             </p>
             <div className="pt-2">
               <a
@@ -196,7 +196,6 @@ export default function ContactPage() {
                       className="w-full px-3 py-2 text-xs bg-zinc-50 border border-zinc-300 focus:outline-none focus:border-black"
                     >
                       <option value="Order Inquiry">Order Status &amp; Tracking</option>
-                      <option value="Return / Exchange">Return or Size Exchange</option>
                       <option value="Product Sizing">Garment Sizing &amp; Fabric Fit</option>
                       <option value="Custom Bespoke">Bulk &amp; Custom Artwork Order</option>
                       <option value="General Question">General Question</option>
