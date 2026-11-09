@@ -8,11 +8,14 @@ export function WhatsAppButton({ phoneNumber = '918310274918' }: { phoneNumber?:
   const [isOpen, setIsOpen] = useState(false);
   const [customMsg, setCustomMsg] = useState('');
 
-  const displayPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
+  const rawDigits = (phoneNumber || '918310274918').replace(/[^0-9]/g, '');
+  const cleanPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
+  const displayPhone = cleanPhone.startsWith('91') && cleanPhone.length === 12
+    ? `+91 ${cleanPhone.slice(2)}`
+    : `+${cleanPhone}`;
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
     const text = encodeURIComponent(customMsg || 'Hello AVIVEKY Concierge, I would like assistance with streetwear drops & orders.');
     const url = `https://wa.me/${cleanPhone}?text=${text}`;
     window.open(url, '_blank');
