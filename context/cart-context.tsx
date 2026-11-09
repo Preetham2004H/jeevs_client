@@ -36,8 +36,8 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'shipfold_luxury_cart';
-const COUPON_STORAGE_KEY = 'shipfold_luxury_coupon';
+const CART_STORAGE_KEY = 'aviveky_luxury_cart';
+const COUPON_STORAGE_KEY = 'aviveky_luxury_coupon';
 
 const DEFAULT_SHIPPING_SETTINGS: CartShippingSettings = {
   freeShippingEnabled: true,
@@ -80,11 +80,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Load from localStorage on mount
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY) || localStorage.getItem('shipfold_luxury_cart');
       if (savedCart) {
         setItems(JSON.parse(savedCart));
       }
-      const savedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
+      const savedCoupon = localStorage.getItem(COUPON_STORAGE_KEY) || localStorage.getItem('shipfold_luxury_coupon');
       if (savedCoupon) {
         setAppliedCoupon(JSON.parse(savedCoupon));
       }
@@ -168,6 +168,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [subtotal, discountAmount, shippingSettings, isFreeShippingAlways]);
 
   const addToCart = (item: Omit<CartItem, 'quantity'>, quantity: number = 1) => {
+    if (item.maxStock !== undefined && item.maxStock <= 0) {
+      return;
+    }
+
     setItems((prev) => {
       const existingIndex = prev.findIndex(
         (i) => i.productId === item.productId && i.size === item.size && i.colorName === item.colorName
@@ -175,12 +179,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       if (existingIndex > -1) {
         const updated = [...prev];
-        const newQty = Math.min(updated[existingIndex].maxStock, updated[existingIndex].quantity + quantity);
+        const stockLimit = updated[existingIndex].maxStock ?? 10;
+        if (stockLimit <= 0) return prev;
+        const newQty = Math.min(stockLimit, updated[existingIndex].quantity + quantity);
         updated[existingIndex] = { ...updated[existingIndex], quantity: newQty };
         return updated;
       }
 
-      return [...prev, { ...item, quantity: Math.min(item.maxStock || 10, quantity) }];
+      const stockLimit = item.maxStock ?? 10;
+      if (stockLimit <= 0) return prev;
+
+      return [...prev, { ...item, quantity: Math.min(stockLimit, quantity) }];
     });
     setIsCartOpen(true);
   };

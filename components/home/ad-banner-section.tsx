@@ -22,7 +22,7 @@ export function AdBannerSection({ campaignAd, promoStrip }: AdBannerSectionProps
             <div className="lg:col-span-7 relative min-h-[350px] lg:min-h-full overflow-hidden group">
               <Image
                 src={campaignAd.image_url}
-                alt={campaignAd.title || 'Shipfold Campaign Ad'}
+                alt={campaignAd.title || 'AVIVEKY Campaign Ad'}
                 fill
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-1000 ease-out brightness-[0.9]"
               />

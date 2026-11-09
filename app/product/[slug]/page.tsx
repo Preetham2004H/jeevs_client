@@ -163,7 +163,10 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   const isOutOfStock = currentStock <= 0;
 
   const handleAddToCart = () => {
-    if (!activeVariant || isOutOfStock) return;
+    if (!activeVariant || isOutOfStock) {
+      error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+      return;
+    }
 
     addToCart(
       {
@@ -187,6 +190,10 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   };
 
   const handleBuyNow = () => {
+    if (!activeVariant || isOutOfStock) {
+      error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+      return;
+    }
     handleAddToCart();
     if (!isAuthenticated) {
       router.push('/login?callbackUrl=/checkout');
@@ -379,7 +386,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                       onClick={() => {
                         setSelectedSize(sz);
                         if (!isAvailable) {
-                          info(`Size ${sz} is Out of Stock`, 'Our atelier can craft it on special request via Concierge.');
+                          error('Out of Stock', `Size ${sz} is currently out of stock. Please select another size or request restock.`);
                         }
                       }}
                       className={`relative py-1.5 sm:py-2 px-0.5 sm:px-1 min-h-[46px] text-xs font-sans font-medium transition-all rounded-full border flex flex-col items-center justify-center ${
@@ -429,11 +436,11 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             <div className="space-y-3 pt-2">
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                 <button
-                  disabled={isOutOfStock}
+                  type="button"
                   onClick={handleAddToCart}
                   className={`flex-1 py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-sm ${
                     isOutOfStock
-                      ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed'
+                      ? 'bg-zinc-100 text-zinc-500 border border-zinc-300 hover:bg-zinc-200 cursor-pointer'
                       : 'bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E]'
                   }`}
                 >
@@ -441,15 +448,15 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                 </button>
 
                 <button
-                  disabled={isOutOfStock}
+                  type="button"
                   onClick={handleBuyNow}
                   className={`flex-1 py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-md ${
                     isOutOfStock
-                      ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed'
+                      ? 'bg-zinc-200 text-zinc-500 hover:bg-zinc-300 cursor-pointer'
                       : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white'
                   }`}
                 >
-                  {isOutOfStock ? 'Out of Stock' : 'Buy Now'}
+                  {isOutOfStock ? `Size ${selectedSize} Out of Stock` : 'Buy Now'}
                 </button>
 
                 {/* Wishlist Button */}
@@ -646,11 +653,11 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
           </div>
 
           <button
-            disabled={isOutOfStock}
+            type="button"
             onClick={handleAddToCart}
             className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all shadow-sm ${
               isOutOfStock
-                ? 'bg-zinc-200 text-zinc-500 cursor-not-allowed'
+                ? 'bg-zinc-200 text-zinc-500 hover:bg-zinc-300 cursor-pointer'
                 : 'bg-[#0E0E0E] text-white hover:bg-black active:scale-95'
             }`}
           >

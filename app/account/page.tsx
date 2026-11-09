@@ -46,7 +46,7 @@ export default function AccountPage() {
 
   const userId = clerkUser?.id || (session?.user as unknown as { id?: string })?.id || 'usr-demo-patron';
   const patronName = clerkUser?.fullName || session?.user?.name || 'Patron';
-  const patronEmail = clerkUser?.primaryEmailAddress?.emailAddress || session?.user?.email || 'patron@shipfold.com';
+  const patronEmail = clerkUser?.primaryEmailAddress?.emailAddress || session?.user?.email || 'patron@aviveky.com';
 
   useEffect(() => {
     if (isAuthLoaded && !isAuthenticated) {

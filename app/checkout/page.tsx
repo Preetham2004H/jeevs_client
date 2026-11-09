@@ -71,6 +71,13 @@ export default function CheckoutPage() {
     }
   }, [isAuthLoaded, isAuthenticated, router]);
 
+  // If bag is empty, guide to collections
+  useEffect(() => {
+    if (isAuthLoaded && isAuthenticated && items.length === 0) {
+      router.replace('/shop');
+    }
+  }, [isAuthLoaded, isAuthenticated, items.length, router]);
+
   // Restore draft address from session storage if user previously entered it
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -154,6 +161,21 @@ export default function CheckoutPage() {
   };
 
   const handlePayment = async () => {
+    if (items.length === 0) {
+      error('Empty Bag', 'Your shopping bag is empty. Please select garments before checking out.');
+      router.push('/shop');
+      return;
+    }
+
+    const outOfStockItem = items.find((i) => i.maxStock !== undefined && i.maxStock <= 0);
+    if (outOfStockItem) {
+      error(
+        'Out of Stock Item in Bag',
+        `${outOfStockItem.title} (${outOfStockItem.size}) is currently out of stock. Please remove it from your bag to proceed with order.`
+      );
+      return;
+    }
+
     const newErrors: Record<string, string> = {};
 
     if (!fullName.trim()) {
@@ -308,7 +330,7 @@ export default function CheckoutPage() {
 
         // Clear draft address
         if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('shipfold_checkout_draft');
+          sessionStorage.removeItem('aviveky_checkout_draft');
         }
 
         // Play luxury audio success chime via Web Audio API!

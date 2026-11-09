@@ -20,7 +20,7 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
   const router = useRouter();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { success } = useToast();
+  const { success, error } = useToast();
 
   const [selectedColor, setSelectedColor] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string>('M');
@@ -56,7 +56,10 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
   const isOutOfStock = currentStock <= 0;
 
   const handleAddToCart = () => {
-    if (!activeVariant || isOutOfStock) return;
+    if (!activeVariant || isOutOfStock) {
+      error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+      return;
+    }
     addToCart(
       {
         id: `${product.id}-${activeVariant.id}-${selectedSize}`,
@@ -79,6 +82,10 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
   };
 
   const handleBuyNow = () => {
+    if (!activeVariant || isOutOfStock) {
+      error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+      return;
+    }
     handleAddToCart();
     router.push('/checkout');
   };
@@ -194,19 +201,37 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
                 </span>
               </div>
               <div className="flex gap-2">
-                {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => (
-                  <button
-                    key={sz}
-                    onClick={() => setSelectedSize(sz)}
-                    className={`min-w-10 h-10 px-3 text-xs font-bold uppercase transition-all border ${
-                      selectedSize === sz
-                        ? 'bg-black text-white border-black shadow-sm'
-                        : 'bg-white text-zinc-700 border-zinc-300 hover:border-black'
-                    }`}
-                  >
-                    {sz}
-                  </button>
-                ))}
+                {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
+                  const variantForSize = variants.find(v => v.size === sz && v.color_name === currentColor.name) ||
+                    variants.find(v => v.size === sz);
+                  const isAvailable = Boolean(variantForSize && variantForSize.stock > 0);
+                  const isSelected = selectedSize === sz;
+
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSize(sz);
+                        if (!isAvailable) {
+                          error('Out of Stock', `Size ${sz} is currently out of stock.`);
+                        }
+                      }}
+                      className={`min-w-10 h-10 px-3 text-xs font-bold uppercase transition-all border flex flex-col items-center justify-center ${
+                        isSelected && isAvailable
+                          ? 'bg-black text-white border-black shadow-sm'
+                          : isSelected && !isAvailable
+                          ? 'bg-rose-50 text-rose-900 border-rose-400 ring-2 ring-rose-200'
+                          : !isAvailable
+                          ? 'bg-zinc-50 text-zinc-400 border-zinc-200 hover:border-zinc-300'
+                          : 'bg-white text-zinc-700 border-zinc-300 hover:border-black'
+                      }`}
+                      title={isAvailable ? `Select Size ${sz}` : `Size ${sz} - Out of Stock`}
+                    >
+                      <span className={!isAvailable ? 'line-through text-zinc-400' : ''}>{sz}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -237,16 +262,24 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
           <div className="space-y-3 pt-6 border-t border-zinc-200 mt-6">
             <div className="flex gap-3">
               <button
-                disabled={isOutOfStock}
+                type="button"
                 onClick={handleAddToCart}
-                className="flex-1 py-3.5 bg-white border border-[#0E0E0E] text-[#0E0E0E] hover:bg-zinc-50 text-xs uppercase tracking-[0.2em] font-bold transition-all shadow-sm disabled:opacity-50"
+                className={`flex-1 py-3.5 text-xs uppercase tracking-[0.2em] font-bold transition-all shadow-sm ${
+                  isOutOfStock
+                    ? 'bg-zinc-100 text-zinc-500 border border-zinc-300 hover:bg-zinc-200 cursor-pointer'
+                    : 'bg-white border border-[#0E0E0E] text-[#0E0E0E] hover:bg-zinc-50'
+                }`}
               >
                 {isOutOfStock ? 'Sold Out' : 'Add to Cart'}
               </button>
               <button
-                disabled={isOutOfStock}
+                type="button"
                 onClick={handleBuyNow}
-                className="flex-1 py-3.5 bg-[#0E0E0E] hover:bg-zinc-800 text-white text-xs uppercase tracking-[0.2em] font-bold transition-all shadow-md disabled:opacity-50"
+                className={`flex-1 py-3.5 text-xs uppercase tracking-[0.2em] font-bold transition-all shadow-md ${
+                  isOutOfStock
+                    ? 'bg-zinc-200 text-zinc-500 hover:bg-zinc-300 cursor-pointer'
+                    : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white'
+                }`}
               >
                 {isOutOfStock ? 'Sold Out' : 'Buy Now'}
               </button>

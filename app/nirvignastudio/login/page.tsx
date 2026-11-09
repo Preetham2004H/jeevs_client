@@ -79,7 +79,7 @@ export default function NirvignaStudioLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@shipfold.com"
+                  placeholder="admin@aviveky.com"
                   className="w-full pl-9 pr-3 py-2.5 text-xs text-black bg-white border border-zinc-300 focus:outline-none focus:border-black transition-colors"
                 />
               </div>

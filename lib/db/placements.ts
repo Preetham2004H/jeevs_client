@@ -96,7 +96,7 @@ export async function getActivePlacements(): Promise<Placement[]> {
       title: 'Private Salon & Privilege Access',
       subtitle:
         'Patrons receive complimentary white-glove doorstep delivery and 10% inaugural privilege savings with voucher code SHIP10.',
-      badge_text: 'The Shipfold Circle',
+      badge_text: 'The AVIVEKY Circle',
       image_url: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?q=80&w=1600&auto=format&fit=crop',
       link_url: '/shop',
       cta_text: 'Join The Circle',

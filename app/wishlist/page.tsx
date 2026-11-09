@@ -75,7 +75,7 @@ export default function WishlistPage() {
             </h1>
           </div>
           <a
-            href={getWhatsAppConciergeUrl(encodeURIComponent('Greetings Shipfold Concierge, I have saved ' + wishlist.length + ' garments in my wishlist and would love styling recommendations.'))}
+            href={getWhatsAppConciergeUrl(encodeURIComponent('Greetings AVIVEKY Concierge, I have saved ' + wishlist.length + ' garments in my wishlist and would love styling recommendations.'))}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-emerald-800 hover:text-emerald-950 self-start sm:self-auto"

@@ -17,7 +17,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { success } = useToast();
+  const { success, error } = useToast();
 
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [userChosenColor, setUserChosenColor] = useState(false);
@@ -55,7 +55,10 @@ export function ProductCard({ product }: ProductCardProps) {
       product.variants?.find((v) => v.size === size) ||
       product.variants?.[0];
 
-    if (!matchingVariant) return;
+    if (!matchingVariant || matchingVariant.stock <= 0) {
+      error('Out of Stock', `${product.title} in size ${size} is currently out of stock.`);
+      return;
+    }
 
     addToCart({
       id: `${product.id}-${matchingVariant.id}-${size}`,
@@ -202,24 +205,33 @@ export function ProductCard({ product }: ProductCardProps) {
               </div>
               <div className="grid grid-cols-5 gap-1 pt-1">
                 {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
-                  const isAvailable = product.available_sizes?.includes(sz);
+                  const matchingVar = product.variants?.find(
+                    (v) => v.color_name === currentColor.name && v.size === sz
+                  ) || product.variants?.find((v) => v.size === sz);
+                  const isAvailable = Boolean(matchingVar && matchingVar.stock > 0);
                   return (
                     <button
                       key={sz}
-                      disabled={!isAvailable}
+                      type="button"
                       onClick={(e) => {
+                        if (!isAvailable) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          error('Out of Stock', `${product.title} in size ${sz} is currently out of stock.`);
+                          return;
+                        }
                         setSelectedSize(sz);
                         handleQuickAdd(e, sz);
                         setMobileQuickAddOpen(false);
                       }}
                       className={`h-8 text-[11px] font-sans font-medium transition-all flex flex-col items-center justify-center rounded-[6px] ${
                         !isAvailable
-                          ? 'bg-zinc-100 text-zinc-300 cursor-not-allowed line-through'
+                          ? 'bg-zinc-100 text-zinc-400 line-through'
                           : sz === selectedSize && justAdded
                           ? 'bg-emerald-600 text-white'
                           : 'border border-[#ebebeb] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] bg-white'
                       }`}
-                      title={isAvailable ? `Add Size ${sz}` : 'Out of Stock'}
+                      title={isAvailable ? `Add Size ${sz}` : `Size ${sz} - Out of Stock`}
                     >
                       <span>{sz}</span>
                     </button>
@@ -243,23 +255,32 @@ export function ProductCard({ product }: ProductCardProps) {
           </span>
           <div className="flex items-center gap-1.5">
             {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
-              const isAvailable = product.available_sizes?.includes(sz);
+              const matchingVar = product.variants?.find(
+                (v) => v.color_name === currentColor.name && v.size === sz
+              ) || product.variants?.find((v) => v.size === sz);
+              const isAvailable = Boolean(matchingVar && matchingVar.stock > 0);
               return (
                 <button
                   key={sz}
-                  disabled={!isAvailable}
+                  type="button"
                   onClick={(e) => {
+                    if (!isAvailable) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      error('Out of Stock', `${product.title} in size ${sz} is currently out of stock.`);
+                      return;
+                    }
                     setSelectedSize(sz);
                     handleQuickAdd(e, sz);
                   }}
                   className={`w-7 h-7 text-[11px] font-sans font-medium transition-all flex items-center justify-center rounded-full ${
                     !isAvailable
-                      ? 'text-zinc-300 cursor-not-allowed line-through'
+                      ? 'text-zinc-400 line-through bg-zinc-50'
                       : sz === selectedSize && justAdded
                       ? 'bg-emerald-600 text-white'
                       : 'border border-[#ebebeb] hover:border-[#111111] hover:bg-[#111111] hover:text-white text-[#111111] bg-white'
                   }`}
-                  title={isAvailable ? `Add Size ${sz}` : 'Out of Stock'}
+                  title={isAvailable ? `Add Size ${sz}` : `Size ${sz} - Out of Stock`}
                 >
                   {sz}
                 </button>

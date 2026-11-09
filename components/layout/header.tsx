@@ -65,7 +65,7 @@ export function Header() {
     setIsUserMenuOpen(false);
     try {
       if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('shipfold_checkout_draft');
+        sessionStorage.removeItem('aviveky_checkout_draft');
       }
       if (isClerkSignedIn) {
         await clerk.signOut();

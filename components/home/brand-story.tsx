@@ -15,7 +15,7 @@ export function BrandStory() {
             <div className="relative aspect-[4/5] w-full max-w-lg mx-auto lg:max-w-none bg-[#F6F5F3] overflow-hidden">
               <Image
                 src="https://images.unsplash.com/photo-1581655353564-df123a1eb820?q=80&w=1400&auto=format&fit=crop"
-                alt="Shipfold Savoir-Faire & Tailoring"
+                alt="AVIVEKY Savoir-Faire & Tailoring"
                 fill
                 className="object-cover transition-transform duration-700 hover:scale-103"
               />

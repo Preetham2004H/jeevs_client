@@ -30,7 +30,7 @@ function LoginContent() {
       return;
     }
     try {
-      const cartData = localStorage.getItem('shipfold_luxury_cart');
+      const cartData = localStorage.getItem('aviveky_luxury_cart') || localStorage.getItem('shipfold_luxury_cart');
       if (cartData) {
         const items = JSON.parse(cartData);
         if (Array.isArray(items) && items.length > 0) {

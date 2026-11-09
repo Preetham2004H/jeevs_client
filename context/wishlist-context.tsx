@@ -14,7 +14,7 @@ interface WishlistContextType {
 }
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
-const WISHLIST_STORAGE_KEY = 'shipfold_luxury_wishlist';
+const WISHLIST_STORAGE_KEY = 'aviveky_luxury_wishlist';
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<Product[]>([]);
@@ -23,7 +23,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(WISHLIST_STORAGE_KEY);
+      const saved = localStorage.getItem(WISHLIST_STORAGE_KEY) || localStorage.getItem('shipfold_luxury_wishlist');
       if (saved) {
         setWishlist(JSON.parse(saved));
       }
