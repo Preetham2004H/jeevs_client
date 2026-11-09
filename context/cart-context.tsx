@@ -168,7 +168,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [subtotal, discountAmount, shippingSettings, isFreeShippingAlways]);
 
   const addToCart = (item: Omit<CartItem, 'quantity'>, quantity: number = 1) => {
-    if (item.maxStock !== undefined && item.maxStock <= 0) {
+    if (item.maxStock !== undefined && Number(item.maxStock) <= 0) {
       return;
     }
 
@@ -179,14 +179,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       if (existingIndex > -1) {
         const updated = [...prev];
-        const stockLimit = updated[existingIndex].maxStock ?? 10;
+        const stockLimit = Number(updated[existingIndex].maxStock ?? 10);
         if (stockLimit <= 0) return prev;
         const newQty = Math.min(stockLimit, updated[existingIndex].quantity + quantity);
         updated[existingIndex] = { ...updated[existingIndex], quantity: newQty };
         return updated;
       }
 
-      const stockLimit = item.maxStock ?? 10;
+      const stockLimit = Number(item.maxStock ?? 10);
       if (stockLimit <= 0) return prev;
 
       return [...prev, { ...item, quantity: Math.min(stockLimit, quantity) }];

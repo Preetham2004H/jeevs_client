@@ -52,10 +52,9 @@ export function ProductCard({ product }: ProductCardProps) {
       product.variants?.find(
         (v) => v.color_name === currentColor.name && v.size === size
       ) ||
-      product.variants?.find((v) => v.size === size) ||
-      product.variants?.[0];
+      product.variants?.find((v) => v.size === size);
 
-    if (!matchingVariant || matchingVariant.stock <= 0) {
+    if (!matchingVariant || (matchingVariant.stock ?? 0) <= 0) {
       error('Out of Stock', `${product.title} in size ${size} is currently out of stock.`);
       return;
     }

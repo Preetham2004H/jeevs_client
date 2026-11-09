@@ -156,11 +156,10 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
     product.variants?.find(
       (v) => v.color_name === currentColor.name && v.size === selectedSize
     ) ||
-    product.variants?.find((v) => v.size === selectedSize) ||
-    product.variants?.[0];
+    product.variants?.find((v) => v.size === selectedSize);
 
-  const currentStock = activeVariant?.stock ?? 10;
-  const isOutOfStock = currentStock <= 0;
+  const currentStock = activeVariant ? (activeVariant.stock ?? 0) : 0;
+  const isOutOfStock = !activeVariant || currentStock <= 0;
 
   const handleAddToCart = () => {
     if (!activeVariant || isOutOfStock) {
@@ -435,29 +434,49 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             {/* CTAs: Place in Cart & WhatsApp & Wishlist */}
             <div className="space-y-3 pt-2">
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  className={`flex-1 py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-sm ${
-                    isOutOfStock
-                      ? 'bg-zinc-100 text-zinc-500 border border-zinc-300 hover:bg-zinc-200 cursor-pointer'
-                      : 'bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E]'
-                  }`}
+                <div
+                  className="flex-1"
+                  onClick={() => {
+                    if (isOutOfStock) {
+                      error('Out of Stock', `Size ${selectedSize} is currently out of stock and cannot be added to bag.`);
+                    }
+                  }}
                 >
-                  {isOutOfStock ? `Size ${selectedSize} Out of Stock` : 'Place in Cart'}
-                </button>
+                  <button
+                    type="button"
+                    disabled={isOutOfStock}
+                    onClick={handleAddToCart}
+                    className={`w-full py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-sm ${
+                      isOutOfStock
+                        ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed pointer-events-none'
+                        : 'bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E] cursor-pointer'
+                    }`}
+                  >
+                    {isOutOfStock ? `Size ${selectedSize} Out of Stock` : 'Place in Cart'}
+                  </button>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={handleBuyNow}
-                  className={`flex-1 py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-md ${
-                    isOutOfStock
-                      ? 'bg-zinc-200 text-zinc-500 hover:bg-zinc-300 cursor-pointer'
-                      : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white'
-                  }`}
+                <div
+                  className="flex-1"
+                  onClick={() => {
+                    if (isOutOfStock) {
+                      error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+                    }
+                  }}
                 >
-                  {isOutOfStock ? `Size ${selectedSize} Out of Stock` : 'Buy Now'}
-                </button>
+                  <button
+                    type="button"
+                    disabled={isOutOfStock}
+                    onClick={handleBuyNow}
+                    className={`w-full py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-md ${
+                      isOutOfStock
+                        ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed pointer-events-none'
+                        : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white cursor-pointer'
+                    }`}
+                  >
+                    {isOutOfStock ? `Size ${selectedSize} Out of Stock` : 'Buy Now'}
+                  </button>
+                </div>
 
                 {/* Wishlist Button */}
                 <button
@@ -652,17 +671,26 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all shadow-sm ${
-              isOutOfStock
-                ? 'bg-zinc-200 text-zinc-500 hover:bg-zinc-300 cursor-pointer'
-                : 'bg-[#0E0E0E] text-white hover:bg-black active:scale-95'
-            }`}
+          <div
+            onClick={() => {
+              if (isOutOfStock) {
+                error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+              }
+            }}
           >
-            {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
-          </button>
+            <button
+              type="button"
+              disabled={isOutOfStock}
+              onClick={handleAddToCart}
+              className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all shadow-sm ${
+                isOutOfStock
+                  ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed pointer-events-none'
+                  : 'bg-[#0E0E0E] text-white hover:bg-black active:scale-95 cursor-pointer'
+              }`}
+            >
+              {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
+            </button>
+          </div>
         </div>
       )}
     </div>
