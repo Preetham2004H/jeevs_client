@@ -5,7 +5,7 @@
  */
 
 import { db } from './client';
-import { DealOfTheWeekConfig, PostOrderCouponConfig } from '@/lib/types';
+import { DealOfTheWeekConfig, PostOrderCouponConfig, SpinWheelConfig } from '@/lib/types';
 
 export interface ShippingSettings {
   freeShippingEnabled: boolean;
@@ -224,6 +224,124 @@ export async function updatePostOrderCouponConfig(newConfig: Partial<PostOrderCo
     `).bind(jsonValue).run();
   } catch (err) {
     console.warn('[D1 Update Post Order Coupon Warning]:', err);
+  }
+  return updated;
+}
+
+export const DEFAULT_SPIN_WHEEL_CONFIG: SpinWheelConfig = {
+  is_active: true,
+  title: 'SPIN & UNLOCK PRIVILEGE',
+  subtitle: 'Try your luck on the AVIVEKY Atelier Wheel for an instant exclusive discount on your order.',
+  trigger_label: 'Spin & Win',
+  slices: [
+    {
+      id: 'slice-1',
+      label: '10% OFF',
+      coupon_code: 'AVIVEKY10',
+      description: '10% Instant Savings on your cart',
+      weight: 45,
+      color: '#0C1427',
+      text_color: '#FFFFFF',
+      is_win: true,
+    },
+    {
+      id: 'slice-2',
+      label: '15% OFF',
+      coupon_code: 'AVIVEKY15',
+      description: '15% Privilege Discount on orders ₹1499+',
+      weight: 20,
+      color: '#C5A880',
+      text_color: '#0C1427',
+      is_win: true,
+    },
+    {
+      id: 'slice-3',
+      label: '₹200 OFF',
+      coupon_code: 'SPIN200',
+      description: 'Flat ₹200 off your curated order',
+      weight: 15,
+      color: '#18181B',
+      text_color: '#FFFFFF',
+      is_win: true,
+    },
+    {
+      id: 'slice-4',
+      label: 'TRY AGAIN',
+      coupon_code: '',
+      description: 'Better luck next time! Enjoy complimentary styling.',
+      weight: 10,
+      color: '#F4F4F5',
+      text_color: '#18181B',
+      is_win: false,
+    },
+    {
+      id: 'slice-5',
+      label: '20% VIP',
+      coupon_code: 'VIP20',
+      description: 'Rare 20% Atelier VIP Privilege!',
+      weight: 5,
+      color: '#7C2D12',
+      text_color: '#FFFFFF',
+      is_win: true,
+    },
+    {
+      id: 'slice-6',
+      label: '5% OFF',
+      coupon_code: 'WELCOME5',
+      description: '5% Welcome Privilege on any drop',
+      weight: 5,
+      color: '#E5DDD0',
+      text_color: '#0C1427',
+      is_win: true,
+    },
+  ],
+};
+
+export async function getSpinWheelConfig(): Promise<SpinWheelConfig> {
+  try {
+    await ensureSettingsTable();
+    const row = await db.prepare('SELECT value FROM store_settings WHERE key = ?')
+      .bind('spin_wheel_config')
+      .first<{ value: string }>();
+
+    if (row && row.value) {
+      const parsed = JSON.parse(row.value);
+      return {
+        ...DEFAULT_SPIN_WHEEL_CONFIG,
+        ...parsed,
+        slices: Array.isArray(parsed.slices) && parsed.slices.length >= 2
+          ? parsed.slices
+          : DEFAULT_SPIN_WHEEL_CONFIG.slices,
+      };
+    }
+  } catch (err) {
+    console.warn('[D1 Get Spin Wheel Config Warning]:', err);
+  }
+  return DEFAULT_SPIN_WHEEL_CONFIG;
+}
+
+export async function updateSpinWheelConfig(newConfig: Partial<SpinWheelConfig>): Promise<SpinWheelConfig> {
+  const current = await getSpinWheelConfig();
+  const updated: SpinWheelConfig = {
+    ...current,
+    ...newConfig,
+    slices: Array.isArray(newConfig.slices) && newConfig.slices.length >= 2
+      ? newConfig.slices
+      : current.slices,
+  };
+
+  try {
+    await ensureSettingsTable();
+    const jsonValue = JSON.stringify(updated);
+    await db.prepare(`
+      INSERT INTO store_settings (key, value, updated_at)
+      VALUES ('spin_wheel_config', ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(key) DO UPDATE SET
+        value = excluded.value,
+        updated_at = CURRENT_TIMESTAMP
+    `).bind(jsonValue).run();
+  } catch (err) {
+    console.warn('[D1 Update Spin Wheel Config Warning]:', err);
   }
   return updated;
 }

@@ -92,6 +92,9 @@ export {
   getPostOrderCouponConfig,
   updatePostOrderCouponConfig,
   DEFAULT_POST_ORDER_COUPON,
+  getSpinWheelConfig,
+  updateSpinWheelConfig,
+  DEFAULT_SPIN_WHEEL_CONFIG,
 } from './settings';
 export type { ShippingSettings } from './settings';
 

@@ -23,6 +23,7 @@ import {
   Repeat,
   BellRing,
   Gift,
+  Disc,
 } from 'lucide-react';
 
 const ADMIN_NAV = [
@@ -37,6 +38,7 @@ const ADMIN_NAV = [
   { label: 'Client Orders', href: '/nirvignastudio/orders', icon: ShoppingBag },
   { label: 'Privilege Coupons', href: '/nirvignastudio/coupons', icon: Tag },
   { label: 'Post-Order Reward', href: '/nirvignastudio/coupons?tab=post-order', icon: Gift },
+  { label: 'Spin & Win Wheel', href: '/nirvignastudio/spin-wheel', icon: Disc },
   { label: 'Inventory & Stock', href: '/nirvignastudio/inventory', icon: Boxes },
   { label: 'Patron Registry', href: '/nirvignastudio/users', icon: Users },
   { label: 'Shipping & Delivery', href: '/nirvignastudio/shipping', icon: Truck },

@@ -319,3 +319,23 @@ export interface PostOrderCouponConfig {
   button_link: string;
 }
 
+export interface SpinWheelSlice {
+  id: string;
+  label: string;
+  coupon_code: string;
+  description: string;
+  weight: number;
+  color: string;
+  text_color?: string;
+  is_win: boolean;
+}
+
+export interface SpinWheelConfig {
+  is_active: boolean;
+  title: string;
+  subtitle: string;
+  trigger_label: string;
+  slices: SpinWheelSlice[];
+}
+
+

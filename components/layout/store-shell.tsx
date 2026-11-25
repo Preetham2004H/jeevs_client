@@ -7,6 +7,7 @@ import { Header } from './header';
 import { Footer } from './footer';
 import { CartDrawer } from './cart-drawer';
 import { WhatsAppButton } from '@/components/ui/whatsapp-button';
+import { SpinWheelWidget } from '@/components/shop/spin-wheel-modal';
 import { SocialProofToast } from './social-proof-toast';
 import { ExitIntentModal } from './exit-intent-modal';
 import { MobileBottomNav } from './mobile-bottom-nav';
@@ -69,6 +70,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
       <Header />
       <main className="flex-1">{children}</main>
       <CartDrawer />
+      <SpinWheelWidget />
       <WhatsAppButton phoneNumber={settings?.whatsapp_number || '918310274918'} />
       <SocialProofToast notifications={socialProof} />
       <ExitIntentModal
