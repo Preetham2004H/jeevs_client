@@ -25,13 +25,14 @@ import {
   Sparkles,
   Zap,
   Copy,
+  ChevronRight,
 } from 'lucide-react';
 import { Product, ProductVariant } from '@/lib/types';
 import { useCart } from '@/context/cart-context';
 import { useWishlist } from '@/context/wishlist-context';
 import { useToast } from '@/context/toast-context';
 import { ProductCard } from '@/components/shop/product-card';
-import { SizeGuideModal } from '@/components/shop/size-guide-modal';
+import { SizeGuideModal, GARMENT_MEASUREMENTS } from '@/components/shop/size-guide-modal';
 
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
   const router = useRouter();
@@ -45,6 +46,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [showWhySizeFit, setShowWhySizeFit] = useState(false);
 
   // Selection states
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -170,6 +172,19 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
   const currentStock = activeVariant ? (activeVariant.stock ?? 0) : 0;
   const isOutOfStock = !activeVariant || currentStock <= 0;
+
+  const selectedMeasurement =
+    GARMENT_MEASUREMENTS.find((m) => m.size.toUpperCase() === selectedSize?.toUpperCase()) ||
+    GARMENT_MEASUREMENTS[1];
+
+  const unavailableSizes = ['S', 'M', 'L', 'XL', 'XXL'].filter((sz) => {
+    const v = product.variants?.find(
+      (variant) =>
+        variant.color_name?.toLowerCase().trim() === currentColor.name?.toLowerCase().trim() &&
+        variant.size?.toUpperCase() === sz
+    );
+    return !v || (v.stock ?? 0) <= 0;
+  });
 
   const handleAddToCart = () => {
     if (!activeVariant || isOutOfStock) {
@@ -333,50 +348,76 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             </div>
 
             {/* Colourway Selection */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="uppercase tracking-[0.2em] font-medium text-zinc-500 text-[10px]">
-                  Color: <strong className="text-[#0E0E0E]">{currentColor.name}</strong>
+                <span className="text-sm font-bold text-zinc-900">
+                  Colour{' '}
+                  <span className="font-normal text-zinc-700 ml-0.5">{currentColor.name}</span>
                 </span>
               </div>
-              <div className="flex items-center gap-3">
-                {colors.map((c, idx) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    onClick={() => {
-                      setSelectedColorIndex(idx);
-                      setActiveImageIndex(0);
-                    }}
-                    className={`w-7 h-7 rounded-full border border-black/15 transition-all flex items-center justify-center relative ${
-                      idx === selectedColorIndex
-                        ? 'ring-2 ring-offset-2 ring-[#0E0E0E] scale-110 shadow-sm'
-                        : 'opacity-70 hover:opacity-100 hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: c.hex }}
-                    title={c.name}
-                    aria-label={c.name}
-                  >
-                    {idx === selectedColorIndex && (
-                      <Check className={`w-3.5 h-3.5 ${['#ffffff', '#f8f8f8', '#fafafa', '#ece6dc', '#f4efea', '#d7c9b8', '#efe8dc', '#f7f3e9'].includes(c.hex.toLowerCase()) ? 'text-black' : 'text-white'}`} />
-                    )}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                {colors.map((c, idx) => {
+                  const isColorSelected = idx === selectedColorIndex;
+                  return (
+                    <button
+                      key={c.name}
+                      type="button"
+                      onClick={() => {
+                        setSelectedColorIndex(idx);
+                        setActiveImageIndex(0);
+                      }}
+                      className={`relative shrink-0 transition-all overflow-hidden ${
+                        c.image_url
+                          ? `w-14 h-16 rounded-xl border-2 bg-[#F6F5F3] ${
+                              isColorSelected
+                                ? 'border-[#0E0E0E] ring-2 ring-[#0E0E0E]/15 shadow-sm'
+                                : 'border-zinc-200 hover:border-zinc-400 opacity-85 hover:opacity-100'
+                            }`
+                          : `w-8 h-8 rounded-full border border-black/15 flex items-center justify-center ${
+                              isColorSelected
+                                ? 'ring-2 ring-offset-2 ring-[#0E0E0E] scale-110 shadow-sm'
+                                : 'opacity-70 hover:opacity-100 hover:scale-105'
+                            }`
+                      }`}
+                      style={!c.image_url ? { backgroundColor: c.hex } : undefined}
+                      title={c.name}
+                      aria-label={c.name}
+                    >
+                      {c.image_url ? (
+                        <img
+                          src={c.image_url}
+                          alt={c.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        isColorSelected && (
+                          <Check className={`w-3.5 h-3.5 ${['#ffffff', '#f8f8f8', '#fafafa', '#ece6dc', '#f4efea', '#d7c9b8', '#efe8dc', '#f7f3e9'].includes(c.hex.toLowerCase()) ? 'text-black' : 'text-white'}`} />
+                        )
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Size Selector */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="uppercase tracking-[0.2em] font-medium text-zinc-500 text-[10px]">
-                  Size: <strong className="text-[#0E0E0E]">{selectedSize}</strong>
-                </span>
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-sm font-bold text-zinc-900 block">
+                    Size: <span className="text-[#0E0E0E]">{selectedSize}</span>
+                  </span>
+                  <span className="text-xs text-zinc-500 mt-0.5 block">
+                    GARMENT: Chest {selectedMeasurement.chestIn}in
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
-                  className="text-zinc-600 luxury-underline uppercase text-[10px] tracking-widest font-semibold hover:text-black transition-colors flex items-center gap-1"
+                  className="text-[#E11D48] hover:text-[#BE123C] text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-0.5 shrink-0"
                 >
-                  Size Guide
+                  <span>Size Chart</span>
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
@@ -420,6 +461,39 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                     </button>
                   );
                 })}
+              </div>
+
+              {/* We Suggest Size Card */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-white">
+                  <span className="text-xs sm:text-sm font-semibold text-[#1E1B4B]">
+                    We Suggest Size {selectedSize}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowWhySizeFit((v) => !v)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-xs font-semibold transition-colors shrink-0"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#4338CA] fill-[#4338CA]" />
+                    <span>Why {selectedSize} for me?</span>
+                  </button>
+                </div>
+                {showWhySizeFit && (
+                  <div className="p-3 rounded-xl bg-[#F5F7FF] border border-indigo-100 text-[11px] text-zinc-700 leading-relaxed animate-in fade-in duration-150">
+                    <strong className="text-[#1E1B4B]">Size {selectedSize} Fit Guide:</strong> Chest <strong>{selectedMeasurement.chestIn} in</strong>, Front Length <strong>{selectedMeasurement.lengthIn} in</strong>, Across Shoulder <strong>{selectedMeasurement.shoulderIn} in</strong>. Cut in {product.fit || 'Architectural Streetwear Fit'} —{' '}
+                    <button
+                      type="button"
+                      onClick={() => setIsSizeGuideOpen(true)}
+                      className="text-[#E11D48] font-semibold underline"
+                    >
+                      View full Size Chart
+                    </button>
+                    .
+                  </div>
+                )}
+                <p className="text-[11px] text-zinc-500 px-0.5">
+                  Tap Size Chart above for exact inches/cm &amp; garment measurement guide
+                </p>
               </div>
 
               {/* Out of Stock Notice Banner */}
@@ -658,6 +732,16 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
         productType={product?.category_name || 'Heavyweight Garment'}
+        selectedSize={selectedSize}
+        onSelectSize={(sz) => {
+          setSelectedSize(sz);
+          if (unavailableSizes.includes(sz)) {
+            error('Out of Stock', `Size ${sz} is currently out of stock. Please select another size.`);
+          }
+        }}
+        onAddToCart={handleAddToCart}
+        isOutOfStock={isOutOfStock}
+        unavailableSizes={unavailableSizes}
       />
 
       {/* Floating Sticky Purchase Bar on Mobile Phones */}
