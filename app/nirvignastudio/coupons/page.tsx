@@ -14,9 +14,15 @@ import {
   Sparkles,
   ShoppingBag,
   Eye,
-  Flame
+  Flame,
+  Gift,
+  Copy,
+  ArrowRight,
+  Save,
+  CheckCircle2,
+  ExternalLink,
 } from 'lucide-react';
-import { Coupon, DiscountType } from '@/lib/types';
+import { Coupon, DiscountType, PostOrderCouponConfig } from '@/lib/types';
 import { useToast } from '@/context/toast-context';
 
 export default function AdminCouponsPage() {
@@ -25,6 +31,26 @@ export default function AdminCouponsPage() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+
+  // Tab State: All Store Coupons or Post-Order Reward
+  const [activeTab, setActiveTab] = useState<'all' | 'post-order'>('all');
+
+  // Post-Order Reward Coupon State
+  const [postOrderConfig, setPostOrderConfig] = useState<PostOrderCouponConfig>({
+    is_active: true,
+    coupon_code: 'AVIVEKY10',
+    badge_text: 'EXCLUSIVE PATRON PRIVILEGE',
+    title: 'Thank You For Your Patronage!',
+    subtitle: 'Enjoy an exclusive savings voucher reserved for your next order.',
+    discount_highlight: '10% OFF ON NEXT ORDER',
+    min_order_text: 'Valid on orders above ₹999',
+    expiry_text: 'Valid for 30 days from issue',
+    button_text: 'Explore The Collection',
+    button_link: '/shop',
+  });
+  const [loadingPostOrder, setLoadingPostOrder] = useState(false);
+  const [savingPostOrder, setSavingPostOrder] = useState(false);
+  const [copiedPreview, setCopiedPreview] = useState(false);
 
   // Form State
   const [code, setCode] = useState('');
@@ -55,9 +81,85 @@ export default function AdminCouponsPage() {
     }
   };
 
+  const fetchPostOrderConfig = async () => {
+    setLoadingPostOrder(true);
+    try {
+      const res = await fetch('/api/admin/post-order-coupon');
+      const data = await res.json();
+      if (data.success && data.config) {
+        setPostOrderConfig(data.config);
+      }
+    } catch (err) {
+      console.warn('Failed to load post-order coupon settings', err);
+    } finally {
+      setLoadingPostOrder(false);
+    }
+  };
+
   useEffect(() => {
     fetchCoupons();
+    fetchPostOrderConfig();
+
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'post-order') {
+        setActiveTab('post-order');
+      }
+    }
   }, []);
+
+  const handleSavePostOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!postOrderConfig.coupon_code.trim()) {
+      error('Validation Error', 'Please specify or select a valid coupon code.');
+      return;
+    }
+
+    setSavingPostOrder(true);
+    try {
+      const res = await fetch('/api/admin/post-order-coupon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(postOrderConfig),
+      });
+      const data = await res.json();
+      if (data.success) {
+        success('Privilege Saved', 'Post-order reward coupon configuration updated successfully.');
+        if (data.config) setPostOrderConfig(data.config);
+      } else {
+        error('Error', data.message || 'Failed to save settings.');
+      }
+    } catch {
+      error('Error', 'Communication failure with server.');
+    } finally {
+      setSavingPostOrder(false);
+    }
+  };
+
+  const handleSelectCouponForPostOrder = (chosenCode: string) => {
+    if (!chosenCode) return;
+    const match = coupons.find((c) => c.code.toUpperCase() === chosenCode.toUpperCase());
+    if (match) {
+      const isPercent = match.discount_type === 'percent' || (match.discount_percent && match.discount_percent > 0);
+      const discountLabel = isPercent
+        ? `${match.discount_percent}% OFF ON NEXT ORDER`
+        : `₹${Number(match.discount_amount || 0).toLocaleString('en-IN')} FLAT OFF ON NEXT ORDER`;
+      const minCart = Number(match.min_order_value || 0);
+      const minText = minCart > 0 ? `Valid on orders above ₹${minCart.toLocaleString('en-IN')}` : 'No minimum order required';
+
+      setPostOrderConfig((prev) => ({
+        ...prev,
+        coupon_code: match.code,
+        discount_highlight: discountLabel,
+        min_order_text: minText,
+      }));
+    } else {
+      setPostOrderConfig((prev) => ({
+        ...prev,
+        coupon_code: chosenCode.toUpperCase(),
+      }));
+    }
+  };
 
   const openCreateModal = () => {
     setEditingCoupon(null);
@@ -215,44 +317,452 @@ export default function AdminCouponsPage() {
             Privilege Coupons & Vouchers
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Configure minimum cart value requirements, percentage discounts applicable to the cart, maximum claimable limits, and redemption rules.
+            Configure minimum cart value requirements, percentage discounts applicable to the cart, maximum claimable limits, and post-order reward privileges.
           </p>
         </div>
 
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {activeTab === 'all' && (
+            <button
+              onClick={openCreateModal}
+              className="px-4 py-2.5 bg-black text-white hover:bg-zinc-800 text-xs uppercase tracking-widest font-semibold flex items-center gap-2 transition-all shadow-sm shrink-0"
+            >
+              <Plus className="w-4 h-4" /> Issue New Coupon
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex items-center gap-2 border-b border-zinc-200">
         <button
-          onClick={openCreateModal}
-          className="px-4 py-2.5 bg-black text-white hover:bg-zinc-800 text-xs uppercase tracking-widest font-semibold flex items-center gap-2 transition-all shadow-sm shrink-0"
+          type="button"
+          onClick={() => setActiveTab('all')}
+          className={`pb-3 px-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 ${
+            activeTab === 'all'
+              ? 'border-black text-black'
+              : 'border-transparent text-zinc-400 hover:text-black'
+          }`}
         >
-          <Plus className="w-4 h-4" /> Issue New Coupon
+          <Tag className="w-4 h-4" />
+          <span>All Store Coupons ({coupons.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('post-order')}
+          className={`pb-3 px-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 ${
+            activeTab === 'post-order'
+              ? 'border-black text-black'
+              : 'border-transparent text-zinc-400 hover:text-black'
+          }`}
+        >
+          <Gift className="w-4 h-4 text-amber-600" />
+          <span>Post-Order Reward Coupon</span>
+          {postOrderConfig.is_active ? (
+            <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-800 text-[9px] font-bold rounded">
+              Active
+            </span>
+          ) : (
+            <span className="px-1.5 py-0.2 bg-zinc-200 text-zinc-600 text-[9px] font-bold rounded">
+              Off
+            </span>
+          )}
         </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-zinc-200 p-4">
-          <div className="flex items-center justify-between text-zinc-500 mb-1">
-            <span className="text-[10px] uppercase tracking-wider font-semibold">Active Coupons</span>
-            <Tag className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-bold text-black">{activeCoupons} <span className="text-xs font-normal text-zinc-500">/ {totalCoupons} total</span></div>
-        </div>
+      {activeTab === 'post-order' ? (
+        /* ========================================================================= */
+        /* POST-ORDER REWARD PRIVILEGE MANAGER */
+        /* ========================================================================= */
+        <div className="space-y-6">
+          <form onSubmit={handleSavePostOrder} className="bg-white border border-zinc-200 p-6 space-y-6 shadow-sm">
+            {/* Header with Active Toggle */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 shrink-0 mt-0.5">
+                  <Gift className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-black uppercase tracking-tight">
+                    Post-Order Reward Privilege (After Checkout)
+                  </h2>
+                  <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">
+                    Display an exclusive discount coupon voucher to the customer immediately on the order confirmation screen after payment.
+                  </p>
+                </div>
+              </div>
 
-        <div className="bg-white border border-zinc-200 p-4">
-          <div className="flex items-center justify-between text-zinc-500 mb-1">
-            <span className="text-[10px] uppercase tracking-wider font-semibold">Percentage Discounter</span>
-            <Percent className="w-4 h-4 text-black" />
-          </div>
-          <div className="text-2xl font-bold text-black">{percentCoupons}</div>
-        </div>
+              {/* Master Toggle Switch */}
+              <label className="flex items-center gap-3 cursor-pointer self-start sm:self-auto bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-sm">
+                <input
+                  type="checkbox"
+                  checked={postOrderConfig.is_active}
+                  onChange={(e) =>
+                    setPostOrderConfig((prev) => ({ ...prev, is_active: e.target.checked }))
+                  }
+                  className="w-4 h-4 text-black rounded border-zinc-300 focus:ring-black accent-black"
+                />
+                <span className="text-xs font-bold uppercase tracking-wider text-black">
+                  {postOrderConfig.is_active ? (
+                    <span className="text-emerald-700 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      Reward Active
+                    </span>
+                  ) : (
+                    <span className="text-zinc-500">Reward Disabled</span>
+                  )}
+                </span>
+              </label>
+            </div>
 
-        <div className="bg-white border border-zinc-200 p-4">
-          <div className="flex items-center justify-between text-zinc-500 mb-1">
-            <span className="text-[10px] uppercase tracking-wider font-semibold">Maximum Claimable Cap</span>
-            <Flame className="w-4 h-4 text-amber-600" />
-          </div>
-          <div className="text-sm font-bold text-black mt-1">Enforced on Cart & Checkout</div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column: Form Controls (7 cols) */}
+              <div className="lg:col-span-7 space-y-5">
+                {/* 1. Quick Select From Existing Coupons */}
+                <div className="p-4 bg-zinc-50 border border-zinc-200 space-y-2">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700">
+                    Quick-Link From Existing Store Coupons
+                  </label>
+                  <select
+                    onChange={(e) => handleSelectCouponForPostOrder(e.target.value)}
+                    value={postOrderConfig.coupon_code}
+                    className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black font-mono uppercase"
+                  >
+                    <option value="">-- Select from active store coupons --</option>
+                    {coupons.map((c) => (
+                      <option key={c.id} value={c.code}>
+                        {c.code} — {c.discount_type === 'percent' ? `${c.discount_percent}% Off` : `₹${c.discount_amount} Off`} (Min: ₹{Number(c.min_order_value || 0).toLocaleString('en-IN')})
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-zinc-500">
+                    Selecting an existing coupon automatically pulls its discount and minimum cart conditions.
+                  </p>
+                </div>
+
+                {/* 2. Coupon Code Input */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      Reward Coupon Code <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={postOrderConfig.coupon_code}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({
+                          ...prev,
+                          coupon_code: e.target.value.toUpperCase().trim(),
+                        }))
+                      }
+                      placeholder="e.g. AVIVEKY10 or THANKYOU20"
+                      className="w-full px-3 py-2 text-xs font-mono font-bold uppercase bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      Discount Highlight Pill
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.discount_highlight}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, discount_highlight: e.target.value }))
+                      }
+                      placeholder="e.g. 10% OFF ON NEXT ORDER"
+                      className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+
+                {/* 3. Badge & Title */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      Privilege Badge Tagline
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.badge_text}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, badge_text: e.target.value }))
+                      }
+                      placeholder="e.g. EXCLUSIVE PATRON PRIVILEGE"
+                      className="w-full px-3 py-2 text-xs uppercase bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      Heading Title
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.title}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, title: e.target.value }))
+                      }
+                      placeholder="e.g. Thank You For Your Patronage!"
+                      className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+
+                {/* 4. Subtitle / Description */}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                    Voucher Description / Patron Note
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={postOrderConfig.subtitle}
+                    onChange={(e) =>
+                      setPostOrderConfig((prev) => ({ ...prev, subtitle: e.target.value }))
+                    }
+                    placeholder="e.g. Enjoy an exclusive savings voucher reserved for your next bespoke atelier purchase."
+                    className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black leading-relaxed"
+                  />
+                </div>
+
+                {/* 5. Terms / Criteria */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      Minimum Order Condition Text
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.min_order_text}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, min_order_text: e.target.value }))
+                      }
+                      placeholder="e.g. Valid on orders above ₹999"
+                      className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      Expiry Notice Text
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.expiry_text || ''}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, expiry_text: e.target.value }))
+                      }
+                      placeholder="e.g. Valid for 30 days from issue"
+                      className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+
+                {/* 6. CTA Button */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      CTA Button Text
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.button_text}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, button_text: e.target.value }))
+                      }
+                      placeholder="e.g. Explore The Collection"
+                      className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                      CTA Button Link
+                    </label>
+                    <input
+                      type="text"
+                      value={postOrderConfig.button_link}
+                      onChange={(e) =>
+                        setPostOrderConfig((prev) => ({ ...prev, button_link: e.target.value }))
+                      }
+                      placeholder="e.g. /shop or /collections/all"
+                      className="w-full px-3 py-2 text-xs bg-white border border-zinc-300 focus:outline-none focus:border-black"
+                    />
+                  </div>
+                </div>
+
+                {/* Save Button */}
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={savingPostOrder}
+                    className="px-6 py-3 bg-black hover:bg-zinc-800 text-white text-xs uppercase tracking-widest font-semibold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{savingPostOrder ? 'Saving...' : 'Save Post-Order Reward Settings'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: Live Customer Preview (5 cols) */}
+              <div className="lg:col-span-5 space-y-3">
+                <div className="flex items-center justify-between pb-1">
+                  <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-zinc-500">
+                    Live Customer Preview (Order Confirmation Screen)
+                  </span>
+                  <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Real-Time Preview
+                  </span>
+                </div>
+
+                {/* Render Simulated Order Confirmation Card */}
+                <div className="relative overflow-hidden bg-gradient-to-br from-[#0C1427] via-[#141F36] to-[#0A1020] text-white p-5 rounded-xs shadow-xl border-2 border-[#C5A880]/70 space-y-4">
+                  <div className="absolute top-0 right-0 -mt-8 -mr-8 w-40 h-40 bg-[#C5A880]/15 rounded-full blur-2xl pointer-events-none" />
+
+                  <div className="space-y-2">
+                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#C5A880]/20 border border-[#C5A880]/50 rounded-full text-[#F3E5D0] text-[9px] font-bold uppercase tracking-[0.2em]">
+                      <Gift className="w-3 h-3 text-[#C5A880]" />
+                      <span>{postOrderConfig.badge_text || 'EXCLUSIVE PATRON PRIVILEGE'}</span>
+                    </div>
+
+                    <h3 className="font-serif text-lg text-white font-normal leading-snug">
+                      {postOrderConfig.title || 'A Special Gift For Your Next Order'}
+                    </h3>
+
+                    <p className="text-[11px] text-zinc-300 font-light leading-relaxed">
+                      {postOrderConfig.subtitle || 'Enjoy an exclusive savings voucher reserved for your next bespoke atelier purchase.'}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1 text-[10px]">
+                      {postOrderConfig.min_order_text && (
+                        <span className="px-2 py-0.5 bg-white/10 rounded-xs border border-white/10 text-zinc-300">
+                          ✓ {postOrderConfig.min_order_text}
+                        </span>
+                      )}
+                      {postOrderConfig.expiry_text && (
+                        <span className="px-2 py-0.5 bg-white/10 rounded-xs border border-white/10 text-zinc-300">
+                          ⏱ {postOrderConfig.expiry_text}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Simulated Perforated Ticket */}
+                  <div className="bg-[#0A1020]/90 border border-dashed border-[#C5A880] p-3.5 rounded-xs text-center space-y-2 relative">
+                    <span className="text-[9px] uppercase tracking-widest text-[#C5A880] font-bold block">
+                      {postOrderConfig.discount_highlight || 'EXCLUSIVE PRIVILEGE VOUCHER'}
+                    </span>
+
+                    <div className="flex items-center justify-between bg-black/60 border border-[#C5A880]/50 p-2 rounded-xs">
+                      <span className="font-mono text-base font-bold tracking-[0.2em] text-[#F3E5D0] pl-1">
+                        {postOrderConfig.coupon_code || 'CODE'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(postOrderConfig.coupon_code);
+                          setCopiedPreview(true);
+                          setTimeout(() => setCopiedPreview(false), 2000);
+                        }}
+                        className="px-2.5 py-1 bg-[#C5A880] hover:bg-[#d8bd94] text-[#0C1427] text-[10px] font-bold uppercase tracking-wider rounded-xs flex items-center gap-1 cursor-pointer"
+                      >
+                        {copiedPreview ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-900" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="pt-1">
+                      <span className="inline-block w-full py-2 bg-white text-[#0C1427] text-[10px] font-bold uppercase tracking-widest rounded-xs">
+                        {postOrderConfig.button_text || 'Explore Collection'} →
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xs flex items-start gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <p className="text-[11px] leading-relaxed">
+                    This coupon card automatically appears on the <strong>Order Confirmation / Tracking screen (<code>/order/[id]</code>)</strong> immediately after a customer completes checkout.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
-      </div>
+      ) : (
+        /* ========================================================================= */
+        /* ALL STORE COUPONS TABLE & STATS */
+        /* ========================================================================= */
+        <div className="space-y-6">
+          {/* Post-Order Reward Quick Status Banner */}
+          <div className="bg-gradient-to-r from-zinc-900 to-[#141F36] text-white p-4 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 flex items-center justify-center shrink-0">
+                <Gift className="w-5 h-5 text-[#C5A880]" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider">Post-Order Reward Privilege</span>
+                  {postOrderConfig.is_active ? (
+                    <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-bold uppercase tracking-wider rounded-xs">
+                      Active: {postOrderConfig.coupon_code} ({postOrderConfig.discount_highlight})
+                    </span>
+                  ) : (
+                    <span className="px-2 py-0.5 bg-zinc-700 text-zinc-300 text-[9px] font-bold uppercase tracking-wider rounded-xs">
+                      Disabled
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-zinc-300 mt-0.5">
+                  Customers are shown an exclusive reward voucher immediately after placing an order to drive repeat sales.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setActiveTab('post-order')}
+              className="px-3.5 py-1.5 bg-[#C5A880] hover:bg-[#d8bd94] text-[#0C1427] text-xs font-bold uppercase tracking-wider transition-all self-start sm:self-auto shrink-0 cursor-pointer"
+            >
+              Configure Reward →
+            </button>
+          </div>
+
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white border border-zinc-200 p-4">
+              <div className="flex items-center justify-between text-zinc-500 mb-1">
+                <span className="text-[10px] uppercase tracking-wider font-semibold">Active Coupons</span>
+                <Tag className="w-4 h-4 text-emerald-600" />
+              </div>
+              <div className="text-2xl font-bold text-black">{activeCoupons} <span className="text-xs font-normal text-zinc-500">/ {totalCoupons} total</span></div>
+            </div>
+
+            <div className="bg-white border border-zinc-200 p-4">
+              <div className="flex items-center justify-between text-zinc-500 mb-1">
+                <span className="text-[10px] uppercase tracking-wider font-semibold">Percentage Discounter</span>
+                <Percent className="w-4 h-4 text-black" />
+              </div>
+              <div className="text-2xl font-bold text-black">{percentCoupons}</div>
+            </div>
+
+            <div className="bg-white border border-zinc-200 p-4">
+              <div className="flex items-center justify-between text-zinc-500 mb-1">
+                <span className="text-[10px] uppercase tracking-wider font-semibold">Maximum Claimable Cap</span>
+                <Flame className="w-4 h-4 text-amber-600" />
+              </div>
+              <div className="text-sm font-bold text-black mt-1">Enforced on Cart & Checkout</div>
+            </div>
+          </div>
 
       {/* Coupons List Table */}
       <div className="bg-white border border-zinc-200 shadow-sm overflow-hidden">
@@ -413,6 +923,8 @@ export default function AdminCouponsPage() {
           </table>
         </div>
       </div>
+    </div>
+  )}
 
       {/* Create / Edit Coupon Modal */}
       {isModalOpen && (

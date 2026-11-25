@@ -306,3 +306,16 @@ export interface RackGarmentItem {
   updated_at?: string;
 }
 
+export interface PostOrderCouponConfig {
+  is_active: boolean;
+  coupon_code: string;
+  badge_text: string;
+  title: string;
+  subtitle: string;
+  discount_highlight: string;
+  min_order_text: string;
+  expiry_text?: string;
+  button_text: string;
+  button_link: string;
+}
+

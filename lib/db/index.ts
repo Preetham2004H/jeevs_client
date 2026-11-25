@@ -89,6 +89,9 @@ export {
   getDealOfTheWeek,
   updateDealOfTheWeek,
   DEFAULT_DEAL_OF_THE_WEEK,
+  getPostOrderCouponConfig,
+  updatePostOrderCouponConfig,
+  DEFAULT_POST_ORDER_COUPON,
 } from './settings';
 export type { ShippingSettings } from './settings';
 

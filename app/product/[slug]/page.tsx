@@ -94,7 +94,16 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
           setProduct(data.product);
           setRelatedProducts(data.relatedProducts || []);
           if (data.product.available_sizes?.length) {
-            setSelectedSize(data.product.available_sizes[0]);
+            const firstColor = data.product.available_colors?.[0]?.name;
+            const inStockSize = data.product.available_sizes.find((sz: string) => {
+              const v = data.product.variants?.find(
+                (variant: any) =>
+                  variant.color_name?.toLowerCase().trim() === firstColor?.toLowerCase().trim() &&
+                  variant.size?.toUpperCase() === sz?.toUpperCase()
+              );
+              return v && v.stock > 0;
+            });
+            setSelectedSize(inStockSize || data.product.available_sizes[0]);
           }
         }
       } catch (err) {
@@ -151,12 +160,13 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
     galleryImages.push(currentColor.image_url);
   }
 
-  // Active Variant based on color + size
+  // Active Variant strictly based on selected color + size (no fallback to other colors)
   const activeVariant =
     product.variants?.find(
-      (v) => v.color_name === currentColor.name && v.size === selectedSize
-    ) ||
-    product.variants?.find((v) => v.size === selectedSize);
+      (v) =>
+        v.color_name?.toLowerCase().trim() === currentColor.name?.toLowerCase().trim() &&
+        v.size?.toUpperCase() === selectedSize?.toUpperCase()
+    ) || null;
 
   const currentStock = activeVariant ? (activeVariant.stock ?? 0) : 0;
   const isOutOfStock = !activeVariant || currentStock <= 0;
@@ -373,10 +383,12 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
               <div className="grid grid-cols-5 gap-2">
                 {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => {
                   const variantForSize = product.variants?.find(
-                    (v) => v.color_name === currentColor.name && v.size === sz
+                    (v) =>
+                      v.color_name?.toLowerCase().trim() === currentColor.name?.toLowerCase().trim() &&
+                      v.size?.toUpperCase() === sz?.toUpperCase()
                   );
-                  const isAvailable = Boolean(variantForSize && variantForSize.stock > 0);
-                  const isSelected = selectedSize === sz;
+                  const isAvailable = Boolean(variantForSize && (variantForSize.stock ?? 0) > 0);
+                  const isSelected = selectedSize?.toUpperCase() === sz?.toUpperCase();
 
                   return (
                     <button
@@ -434,21 +446,20 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
             {/* CTAs: Place in Cart & WhatsApp & Wishlist */}
             <div className="space-y-3 pt-2">
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                <div
-                  className="flex-1"
-                  onClick={() => {
-                    if (isOutOfStock) {
-                      error('Out of Stock', `Size ${selectedSize} is currently out of stock and cannot be added to bag.`);
-                    }
-                  }}
-                >
+                <div className="flex-1">
                   <button
                     type="button"
                     disabled={isOutOfStock}
-                    onClick={handleAddToCart}
+                    onClick={() => {
+                      if (isOutOfStock) {
+                        error('Out of Stock', `Size ${selectedSize} is currently out of stock and cannot be added to bag.`);
+                        return;
+                      }
+                      handleAddToCart();
+                    }}
                     className={`w-full py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-sm ${
                       isOutOfStock
-                        ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed pointer-events-none'
+                        ? 'bg-zinc-100 text-zinc-400 border border-zinc-200 cursor-not-allowed opacity-60'
                         : 'bg-white border border-[#0E0E0E] hover:bg-zinc-50 text-[#0E0E0E] cursor-pointer'
                     }`}
                   >
@@ -456,21 +467,20 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
                   </button>
                 </div>
 
-                <div
-                  className="flex-1"
-                  onClick={() => {
-                    if (isOutOfStock) {
-                      error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
-                    }
-                  }}
-                >
+                <div className="flex-1">
                   <button
                     type="button"
                     disabled={isOutOfStock}
-                    onClick={handleBuyNow}
+                    onClick={() => {
+                      if (isOutOfStock) {
+                        error('Out of Stock', `Size ${selectedSize} is currently out of stock.`);
+                        return;
+                      }
+                      handleBuyNow();
+                    }}
                     className={`w-full py-4 rounded-full text-[11px] uppercase tracking-[0.25em] font-medium transition-all text-center shadow-md ${
                       isOutOfStock
-                        ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed pointer-events-none'
+                        ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed opacity-60'
                         : 'bg-[#0E0E0E] hover:bg-zinc-800 text-white cursor-pointer'
                     }`}
                   >

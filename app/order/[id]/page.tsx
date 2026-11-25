@@ -18,8 +18,12 @@ import {
   MessageCircle,
   Star,
   Send,
+  Copy,
+  Check,
+  Gift,
+  Tag,
 } from 'lucide-react';
-import { Order, OrderStatus } from '@/lib/types';
+import { Order, OrderStatus, PostOrderCouponConfig } from '@/lib/types';
 import { useToast } from '@/context/toast-context';
 import { getWhatsAppOrderConfirmationUrl, getWhatsAppOrderTrackingUrl } from '@/lib/whatsapp';
 
@@ -42,6 +46,10 @@ export default function OrderTrackingPage({ params }: { params: { id: string } }
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+
+  // Post-order reward coupon
+  const [postOrderCoupon, setPostOrderCoupon] = useState<PostOrderCouponConfig | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   const handleCancelOrder = async () => {
     if (!order) return;
@@ -84,7 +92,32 @@ export default function OrderTrackingPage({ params }: { params: { id: string } }
 
   useEffect(() => {
     fetchOrder();
+
+    async function loadPostOrderCoupon() {
+      try {
+        const res = await fetch('/api/post-order-coupon', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.success && data.active && data.config) {
+          setPostOrderCoupon(data.config);
+        }
+      } catch (err) {
+        console.warn('Could not load post-order reward coupon', err);
+      }
+    }
+    loadPostOrderCoupon();
   }, [params.id]);
+
+  const handleCopyCoupon = (codeToCopy: string) => {
+    if (!codeToCopy) return;
+    try {
+      navigator.clipboard.writeText(codeToCopy);
+      setCopiedCode(true);
+      success('Privilege Code Copied', `Coupon code "${codeToCopy}" copied. Apply it on your next checkout!`);
+      setTimeout(() => setCopiedCode(false), 3000);
+    } catch {
+      success('Coupon Code', `Use code "${codeToCopy}" on your next order.`);
+    }
+  };
 
   const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,6 +209,104 @@ export default function OrderTrackingPage({ params }: { params: { id: string } }
             <span>Method: {order.payment_method}</span>
           </div>
         </div>
+
+        {/* 🎁 Exclusive Post-Order Reward Privilege Coupon */}
+        {postOrderCoupon && postOrderCoupon.is_active && (
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#0C1427] via-[#141F36] to-[#0A1020] text-white p-6 sm:p-8 rounded-sm shadow-xl border-2 border-[#C5A880]/70 animate-in fade-in slide-in-from-top-4 duration-500">
+            {/* Background glowing orb effect */}
+            <div className="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 bg-[#C5A880]/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8">
+              {/* Left Column: Privilege Description & Badge */}
+              <div className="space-y-3 text-center lg:text-left flex-1">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#C5A880]/20 border border-[#C5A880]/50 rounded-full text-[#F3E5D0] text-[10px] font-bold uppercase tracking-[0.22em]">
+                  <Gift className="w-3.5 h-3.5 text-[#C5A880]" />
+                  <span>{postOrderCoupon.badge_text || 'EXCLUSIVE PATRON PRIVILEGE'}</span>
+                </div>
+
+                <h2 className="font-serif text-2xl sm:text-3xl text-white font-normal leading-snug">
+                  {postOrderCoupon.title || 'A Special Gift For Your Next Order'}
+                </h2>
+
+                <p className="text-xs sm:text-sm text-zinc-300 font-light max-w-xl leading-relaxed">
+                  {postOrderCoupon.subtitle || 'Enjoy an exclusive savings voucher reserved for your next bespoke atelier purchase.'}
+                </p>
+
+                {/* Terms & Criteria Badges */}
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1 text-[11px]">
+                  {postOrderCoupon.min_order_text && (
+                    <span className="px-2.5 py-1 bg-white/10 rounded-xs border border-white/15 text-zinc-300 font-medium">
+                      ✓ {postOrderCoupon.min_order_text}
+                    </span>
+                  )}
+                  {postOrderCoupon.expiry_text && (
+                    <span className="px-2.5 py-1 bg-white/10 rounded-xs border border-white/15 text-zinc-300 font-medium">
+                      ⏱ {postOrderCoupon.expiry_text}
+                    </span>
+                  )}
+                  <span className="px-2.5 py-1 bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 rounded-xs font-semibold">
+                    ★ Instant Checkout Redemption
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Column: Physical Ticket / Voucher Box */}
+              <div className="w-full lg:w-auto flex flex-col items-center shrink-0">
+                <div className="w-full sm:w-[320px] bg-[#0A1020]/90 backdrop-blur-md border-2 border-dashed border-[#C5A880] p-5 rounded-xs text-center space-y-3 shadow-2xl relative">
+                  {/* Ticket Notch Decorations */}
+                  <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-[#FAF8F5] rounded-full" />
+                  <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-[#FAF8F5] rounded-full" />
+
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-[#C5A880] font-bold block">
+                    {postOrderCoupon.discount_highlight || 'EXCLUSIVE PRIVILEGE VOUCHER'}
+                  </span>
+
+                  {/* Monospace Code Display with Copy Button */}
+                  <div className="flex items-center justify-between bg-black/60 border border-[#C5A880]/50 p-2.5 rounded-xs">
+                    <span className="font-mono text-xl sm:text-2xl font-bold tracking-[0.2em] text-[#F3E5D0] pl-2">
+                      {postOrderCoupon.coupon_code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCoupon(postOrderCoupon.coupon_code)}
+                      className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-xs transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${
+                        copiedCode
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#C5A880] hover:bg-[#d8bd94] text-[#0C1427]'
+                      }`}
+                      title="Copy Coupon Code"
+                    >
+                      {copiedCode ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <p className="text-[10px] text-zinc-400">
+                    Apply this code at checkout on your next order
+                  </p>
+
+                  <Link
+                    href={postOrderCoupon.button_link || '/shop'}
+                    className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 bg-white hover:bg-zinc-100 text-[#0C1427] text-xs font-bold uppercase tracking-[0.15em] transition-all rounded-xs shadow-md"
+                  >
+                    <span>{postOrderCoupon.button_text || 'Continue Curating Collection'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Live Delivery Status Stepper */}
         <div className="bg-white p-8 border border-zinc-200 shadow-sm space-y-6">

@@ -5,7 +5,7 @@
  */
 
 import { db } from './client';
-import { DealOfTheWeekConfig } from '@/lib/types';
+import { DealOfTheWeekConfig, PostOrderCouponConfig } from '@/lib/types';
 
 export interface ShippingSettings {
   freeShippingEnabled: boolean;
@@ -172,6 +172,58 @@ export async function updateDealOfTheWeek(newConfig: Partial<DealOfTheWeekConfig
     `).bind(jsonValue).run();
   } catch (err) {
     console.warn('[D1 Update Deal Of The Week Warning]:', err);
+  }
+  return updated;
+}
+
+export const DEFAULT_POST_ORDER_COUPON: PostOrderCouponConfig = {
+  is_active: true,
+  coupon_code: 'AVIVEKY10',
+  badge_text: 'EXCLUSIVE PATRON PRIVILEGE',
+  title: 'Thank You For Your Patronage!',
+  subtitle: 'Enjoy an exclusive savings voucher reserved for your next order.',
+  discount_highlight: '10% OFF ON NEXT ORDER',
+  min_order_text: 'Valid on orders above ₹999',
+  expiry_text: 'Valid for 30 days from issue',
+  button_text: 'Explore The Collection',
+  button_link: '/shop',
+};
+
+export async function getPostOrderCouponConfig(): Promise<PostOrderCouponConfig> {
+  try {
+    await ensureSettingsTable();
+    const row = await db.prepare('SELECT value FROM store_settings WHERE key = ?')
+      .bind('post_order_coupon')
+      .first<{ value: string }>();
+
+    if (row && row.value) {
+      return { ...DEFAULT_POST_ORDER_COUPON, ...JSON.parse(row.value) };
+    }
+  } catch (err) {
+    console.warn('[D1 Get Post Order Coupon Warning]:', err);
+  }
+  return DEFAULT_POST_ORDER_COUPON;
+}
+
+export async function updatePostOrderCouponConfig(newConfig: Partial<PostOrderCouponConfig>): Promise<PostOrderCouponConfig> {
+  const current = await getPostOrderCouponConfig();
+  const updated: PostOrderCouponConfig = {
+    ...current,
+    ...newConfig,
+  };
+
+  try {
+    await ensureSettingsTable();
+    const jsonValue = JSON.stringify(updated);
+    await db.prepare(`
+      INSERT INTO store_settings (key, value, updated_at)
+      VALUES ('post_order_coupon', ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(key) DO UPDATE SET
+        value = excluded.value,
+        updated_at = CURRENT_TIMESTAMP
+    `).bind(jsonValue).run();
+  } catch (err) {
+    console.warn('[D1 Update Post Order Coupon Warning]:', err);
   }
   return updated;
 }
